@@ -812,16 +812,36 @@ function renderLc2ImpactDashboard() {
     const d = document.getElementById("kpiDiy");
     const e = document.getElementById("kpiExchanged");
     const w = document.getElementById("kpiWaste");
+    const c = document.getElementById("kpiCo2");
+    const b = document.getElementById("impactLevelBadge");
     const f = document.getElementById("impactFeedList");
     if (s) s.textContent = lc2ImpactState.scanned.toLocaleString();
     if (d) d.textContent = lc2ImpactState.diy.toLocaleString();
     if (e) e.textContent = lc2ImpactState.exchanged.toLocaleString();
     if (w) w.textContent = lc2ImpactState.wasteKg.toLocaleString() + " kg";
+    if (c) c.textContent = Math.round(lc2ImpactState.wasteKg * 2.5).toLocaleString() + " kg CO₂";
+    if (b) {
+        const total = lc2ImpactState.scanned + lc2ImpactState.diy + lc2ImpactState.exchanged;
+        b.textContent = total >= 2610 ? "🏆 Circular Champion" : total >= 2595 ? "🌿 Eco Maker" : "🌱 Seedling";
+    }
     if (f) {
         f.innerHTML = (lc2ImpactState.feed || []).map(item =>
             `<li style="display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,0.08);padding:7px 10px;border-radius:8px;"><span>${escapeHtml(item.text)}</span><span style="opacity:0.7;">${escapeHtml(item.time)}</span></li>`
         ).join("");
     }
+}
+
+function resetLc2Impact() {
+    lc2ImpactState.scanned = 1284;
+    lc2ImpactState.diy = 412;
+    lc2ImpactState.exchanged = 896;
+    lc2ImpactState.wasteKg = 1940;
+    lc2ImpactState.feed = [
+        { text: "Scanned Reusable Plastic Bottle (+1 kg potential)", time: "Reset" },
+        { text: "Completed DIY: Self-Watering Desk Planter (+2 kg diverted)", time: "Reset" }
+    ];
+    try { localStorage.setItem(LC2_IMPACT_KEY, JSON.stringify(lc2ImpactState)); } catch (e) {}
+    renderLc2ImpactDashboard();
 }
 
 function recordLc2Impact(type, text) {
@@ -1057,6 +1077,7 @@ async function updateBarterOfferStatus(offerId, newStatus) {
                 user.items_exchanged = (user.items_exchanged || 0) + 1;
                 localStorage.setItem("loopcycleUser", JSON.stringify(user));
             }
+            recordLc2Impact("exchange", "Completed zero-money Circular Exchange (+3 kg diverted)");
             fetchListingsFromBackend();
         }
         loadProfileOffers();

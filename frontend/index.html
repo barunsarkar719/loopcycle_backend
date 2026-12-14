@@ -997,16 +997,16 @@
 
 <!-- NAVBAR (Smooth scroll tabs + Prominent List an Item Button) -->
 <nav>
-    <a href="#" class="logo">Loop<span>Cycle</span></a>
+    <a href="#" class="logo">Loop<span>Cycle</span> <span style="font-size:11px;font-weight:700;background:var(--accent-light);color:var(--primary);padding:3px 8px;border-radius:999px;vertical-align:middle;">2.0</span></a>
     <div class="nav-links">
         <a href="#whyWeExist">Why LoopCycle</a>
-        <a href="#explore">Marketplace</a>
-        <a href="#donate">Donate Clothes</a>
-        <a href="#how">How it works</a>
-        <a href="#impact">Our impact</a>
-        <a href="#trust">Trust</a>
+        <a href="#ecolens">EcoLens</a>
+        <a href="#explore">Circular Exchange</a>
+        <a href="#impact">Impact Dashboard</a>
+        <a href="#donate">Donate</a>
     </div>
     <div class="nav-buttons">
+        <button type="button" onclick="openOnboarding(0)" style="background:transparent;border:1px solid var(--accent);color:var(--primary);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">🎓 Tutorial</button>
         <!-- Prominent List an Item Navbar Button -->
         <button class="nav-list-btn" type="button" onclick="openListing()">+ List an Item</button>
         <a href="javascript:void(0)" class="login" onclick="openAuth('login')">Log in</a>
@@ -1270,9 +1270,20 @@
             <p style="margin: 6px 0 0; font-size: 14px;">Waste Diverted</p>
         </div>
     </div>
-    <div style="margin-top: 22px; background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px; text-align: left;">
-        <div style="font-size: 13px; font-weight: 700; color: #b7e4c7; margin-bottom: 8px;">⚡ Live Impact Activity Log</div>
-        <ul id="impactFeedList" style="list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.92);"></ul>
+    <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; text-align: left;">
+        <div style="background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size: 13px; font-weight: 700; color: #b7e4c7;">🌱 Circularity Rank</span>
+                <span id="impactLevelBadge" style="background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">🌿 Eco Maker</span>
+            </div>
+            <div id="kpiCo2" style="font-size: 24px; font-weight: 700; color: #52b788; margin-top: 10px;">4,850 kg CO₂</div>
+            <p style="font-size: 12.5px; color: rgba(255,255,255,0.8); margin: 4px 0 12px;">Estimated carbon emissions prevented</p>
+            <button type="button" onclick="resetLc2Impact()" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;">↺ Reset Progress</button>
+        </div>
+        <div style="background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px;">
+            <div style="font-size: 13px; font-weight: 700; color: #b7e4c7; margin-bottom: 8px;">⚡ Live Impact Activity Log</div>
+            <ul id="impactFeedList" style="list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.92);"></ul>
+        </div>
     </div>
 </section>
 
