@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/styles.css?v=4">
+    <link rel="stylesheet" href="/static/styles.css?v=5">
 </head>
 <body>
 
@@ -173,13 +173,15 @@
     </div>
 </footer>
 
-<!-- MOBILE-FIRST APP BOTTOM NAVIGATION -->
+<!-- MOBILE-FIRST APP BOTTOM NAVIGATION (FIXED + SCROLLABLE) -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile App Navigation">
     <a href="/" class="{% if request.path == '/' %}active{% endif %}"><span>🏠</span>Home</a>
     <a href="/ecolens/" class="{% if request.path == '/ecolens/' %}active{% endif %}"><span>📷</span>EcoLens</a>
     <button type="button" class="mob-post-btn" onclick="openListing()"><span>➕</span>Post</button>
     <a href="/exchange/" class="{% if request.path == '/exchange/' %}active{% endif %}"><span>🔄</span>Exchange</a>
     <a href="/impact/" class="{% if request.path == '/impact/' %}active{% endif %}"><span>📊</span>Impact</a>
+    <a href="/donate/" class="{% if request.path == '/donate/' %}active{% endif %}"><span>❤️</span>Donate</a>
+    <button type="button" onclick="openProfile()"><span>👤</span>Profile</button>
 </nav>
 
 <!-- INTERACTIVE LIVE GUIDED DEMO & ONBOARDING MODAL (WITH SKIP) -->
@@ -200,6 +202,6 @@
 
 <div id="lc2Toast" class="lc2-toast" role="status" aria-live="polite"></div>
 
-<script src="/static/script.js?v=4"></script>
+<script src="/static/script.js?v=5"></script>
 </body>
 </html>

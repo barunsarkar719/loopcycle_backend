@@ -1,12 +1,12 @@
-const CACHE_NAME = "loopcycle-v4-multipage";
+const CACHE_NAME = "loopcycle-v5-fixedbars";
 const SHELL_ASSETS = [
   "/",
   "/ecolens/",
   "/exchange/",
   "/impact/",
   "/donate/",
-  "/static/styles.css?v=4",
-  "/static/script.js?v=4",
+  "/static/styles.css?v=5",
+  "/static/script.js?v=5",
   "/manifest.json"
 ];
 
