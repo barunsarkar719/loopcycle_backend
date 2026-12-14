@@ -12,8 +12,11 @@ class UserSerializer(serializers.ModelSerializer):
             'email', 
             'phone', 
             'trust_score', 
+            'items_exchanged',
+            'objects_scanned',
+            'has_completed_onboarding',
             'device_fingerprint_id', 
             'is_verified', 
             'created_at'
         ]
-        read_only_fields = ['id', 'trust_score', 'created_at']
+        read_only_fields = ['id', 'trust_score', 'items_exchanged', 'objects_scanned', 'created_at']

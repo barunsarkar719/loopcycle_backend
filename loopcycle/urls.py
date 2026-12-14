@@ -10,7 +10,6 @@ urlpatterns = [
     # All REST API endpoints
     path('api/', include('users.urls')),
     path('api/', include('listings.urls')),
-    path('api/', include('transactions.urls')),
     path('api/', include('messaging.urls')),
 
     # Load your frontend directly at http://127.0.0.1:8000/

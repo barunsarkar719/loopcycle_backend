@@ -2,29 +2,27 @@ import uuid
 from django.db import models
 from django.conf import settings
 
+
 class Listing(models.Model):
     CATEGORY_CHOICES = [
         ('books', 'Books / Textbooks'),
-        ('electronics', 'Electronics'),
-        ('furniture', 'Furniture'),
-        ('vehicles', 'Vehicles'),
-    ]
-
-    TRANSACTION_CHOICES = [
-        ('sell', 'Sell'),
-        ('rent', 'Rent'),
-        ('barter', 'Barter'),
+        ('electronics_accessories', 'Electronics & Accessories'),
+        ('stationery', 'Stationery'),
+        ('household', 'Household'),
+        ('other', 'Other'),
     ]
 
     CONDITION_CHOICES = [
-        ('working', 'Working Condition'),
-        ('broken', 'Broken / Needs Repair / E-Waste'),
+        ('like_new', 'Like New'),
+        ('good', 'Good'),
+        ('fair', 'Fair'),
+        ('needs_minor_repair', 'Needs Minor Repair'),
     ]
 
     STATUS_CHOICES = [
-        ('active', 'Active'),
-        ('sold', 'Sold'),
-        ('rented', 'Rented'),
+        ('available', 'Available'),
+        ('reserved', 'Reserved'),
+        ('exchanged', 'Exchanged'),
         ('removed', 'Removed'),
     ]
 
@@ -33,15 +31,14 @@ class Listing(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
-    transaction_type = models.CharField(max_length=20, choices=TRANSACTION_CHOICES)
-    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    condition = models.CharField(max_length=20, choices=CONDITION_CHOICES, default='working')
-    photo_urls = models.JSONField(default=list, blank=True)  # Stores list of image URLs from Cloudinary/S3
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    condition = models.CharField(max_length=30, choices=CONDITION_CHOICES, default='good')
+    looking_for = models.CharField(max_length=255, blank=True, default='')
+    photo_urls = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='available')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.title} ({self.get_transaction_type_display()}) - {self.status}"
+        return f"{self.title} ({self.get_category_display()}) - {self.status}"
 
 
 class BarterOffer(models.Model):
@@ -49,6 +46,7 @@ class BarterOffer(models.Model):
         ('pending', 'Pending'),
         ('accepted', 'Accepted'),
         ('rejected', 'Rejected'),
+        ('completed', 'Completed'),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -60,3 +58,17 @@ class BarterOffer(models.Model):
 
     def __str__(self):
         return f"Offer by {self.offering_user.name} on {self.listing.title}"
+
+
+class DisposalCenter(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=255)
+    city = models.CharField(max_length=100)
+    address = models.TextField()
+    contact = models.CharField(max_length=50, blank=True, default='')
+    accepted_items = models.JSONField(default=list, blank=True)
+    center_type = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.city})"

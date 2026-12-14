@@ -35,7 +35,6 @@ INSTALLED_APPS = [
     # Custom LoopCycle apps
     'users',
     'listings',
-    'transactions',
     'messaging',
 ]
 
@@ -114,5 +113,3 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Development fallback secrets
 RECAPTCHA_SECRET_KEY = os.environ.get('RECAPTCHA_SECRET_KEY', 'dummy_recaptcha_key')
-RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', 'rzp_test_dummy')
-RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', 'test_secret_key')

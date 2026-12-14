@@ -527,41 +527,7 @@ function contactListing(id) {
 }
 
 async function confirmEscrowPurchase(listingId) {
-    const user = getUser();
-    const item = getListingById(listingId);
-    if (!user || !item) return;
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/transactions/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                listing_id: item.id,
-                buyer_id: user.id,
-                amount: item.price || 0.00
-            })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            document.getElementById("actionModalBody").innerHTML = `
-                <div class="success-box">
-                    <div class="success-icon">✅</div>
-                    <h3>Payment Held in Escrow!</h3>
-                    <p>Order ID: <code>${data.transaction.id}</code></p>
-                    <p>Status: <strong style="color:orange">HELD IN ESCROW</strong></p>
-                    <p>Once you meet the seller and verify the product, click confirm receipt in your profile to release the funds and reward the seller with +10 Trust Score.</p>
-                    <button class="primary-btn action-confirm" type="button" onclick="closeActionModal(); fetchListingsFromBackend();">Done</button>
-                </div>
-            `;
-        } else {
-            alert("Transaction error: " + JSON.stringify(data));
-        }
-    } catch (err) {
-        console.error("Escrow error:", err);
-        alert("Server error processing transaction.");
-    }
+    alert("LoopCycle 2.0 is a zero-money barter platform. Use Barter Offers to trade!");
 }
 
 // =========================================================================

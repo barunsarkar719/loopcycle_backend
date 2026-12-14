@@ -1,27 +1,22 @@
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .models import Listing, BarterOffer
-from .serializers import ListingSerializer, BarterOfferSerializer
+from .models import Listing, BarterOffer, DisposalCenter
+from .serializers import ListingSerializer, BarterOfferSerializer, DisposalCenterSerializer
+
 
 class ListingListCreateView(generics.ListCreateAPIView):
     """
-    GET  /api/listings/ -> List all active listings (supports ?category=books&transaction_type=barter)
-    POST /api/listings/ -> Create a new listing
+    GET  /api/listings/ -> List all available barter listings (supports ?category=books)
+    POST /api/listings/ -> Create a new zero-money barter listing
     """
     serializer_class = ListingSerializer
 
     def get_queryset(self):
-        queryset = Listing.objects.filter(status='active').order_by('-created_at')
-        
+        queryset = Listing.objects.filter(status='available').order_by('-created_at')
         category = self.request.query_params.get('category')
-        transaction_type = self.request.query_params.get('transaction_type')
-
         if category:
             queryset = queryset.filter(category=category)
-        if transaction_type:
-            queryset = queryset.filter(transaction_type=transaction_type)
-
         return queryset
 
 
@@ -45,7 +40,7 @@ class BarterOfferCreateView(generics.CreateAPIView):
 
 class BarterOfferUpdateView(generics.UpdateAPIView):
     """
-    PATCH /api/barter-offers/<id>/ -> Accept or Reject a barter offer
+    PATCH /api/barter-offers/<id>/ -> Accept, Reject, or Complete a barter offer
     """
     queryset = BarterOffer.objects.all()
     serializer_class = BarterOfferSerializer
@@ -54,16 +49,26 @@ class BarterOfferUpdateView(generics.UpdateAPIView):
         offer = self.get_object()
         new_status = request.data.get('status')
 
-        if new_status not in ['accepted', 'rejected']:
-            return Response({"error": "Status must be 'accepted' or 'rejected'"}, status=status.HTTP_400_BAD_REQUEST)
+        if new_status not in ['accepted', 'rejected', 'completed']:
+            return Response(
+                {"error": "Status must be 'accepted', 'rejected', or 'completed'"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         offer.status = new_status
         offer.save()
 
+        listing = offer.listing
         if new_status == 'accepted':
-            listing = offer.listing
-            listing.status = 'sold'
+            listing.status = 'reserved'
             listing.save()
+        elif new_status == 'completed':
+            listing.status = 'exchanged'
+            listing.save()
+            for participant in (listing.seller, offer.offering_user):
+                participant.trust_score += 10
+                participant.items_exchanged += 1
+                participant.save()
 
         return Response(BarterOfferSerializer(offer).data)
 
@@ -71,63 +76,18 @@ class BarterOfferUpdateView(generics.UpdateAPIView):
 class EWasteCollectionCentersView(APIView):
     """
     GET /api/e-waste-centers/?city=Bengaluru
-    Returns authorized collection points for broken items under SDG 12.
+    Returns authorized collection/disposal points from DisposalCenter model.
     """
-    COLLECTION_CENTERS = [
-        {
-            "id": 1,
-            "name": "Karo Sambhav E-Waste Collection Hub",
-            "city": "Bengaluru",
-            "address": "Indiranagar 100ft Road, Bengaluru, Karnataka",
-            "contact": "+91-80-45678901",
-            "accepted_items": ["Laptops", "Mobiles", "Cables", "Appliances"],
-            "type": "Authorized E-Waste Recycler (CPCB Registered)"
-        },
-        {
-            "id": 2,
-            "name": "Saahas Zero Waste Center",
-            "city": "Bengaluru",
-            "address": "Electronic City Phase 1, Bengaluru, Karnataka",
-            "contact": "+91-80-23456789",
-            "accepted_items": ["Electronics", "Batteries", "Plastic casing"],
-            "type": "Community E-Waste Drop Point"
-        },
-        {
-            "id": 3,
-            "name": "Eco-Birdd Recycling Facility",
-            "city": "Delhi NCR",
-            "address": "Okhla Industrial Area Phase II, New Delhi",
-            "contact": "+91-11-26987123",
-            "accepted_items": ["Computers", "Printers", "Monitors", "Circuit Boards"],
-            "type": "CPCB Authorized Dismantler"
-        },
-        {
-            "id": 4,
-            "name": "Green Gene Enviro Protection",
-            "city": "Mumbai",
-            "address": "MIDC Andheri East, Mumbai, Maharashtra",
-            "contact": "+91-22-28345670",
-            "accepted_items": ["All Electronics", "Home Appliances"],
-            "type": "Authorized E-Waste Collection Facility"
-        },
-        {
-            "id": 5,
-            "name": "Mahindra MSTC Recycling (RVSF)",
-            "city": "Pune",
-            "address": "Chakan MIDC Industrial Area, Pune, Maharashtra",
-            "contact": "+91-20-66778899",
-            "accepted_items": ["Two-wheelers", "Vehicles", "Metal Parts"],
-            "type": "Registered Vehicle Scrapping Facility (RVSF)"
-        }
-    ]
-
     def get(self, request):
         city = request.query_params.get('city')
+        queryset = DisposalCenter.objects.all().order_by('city', 'name')
         if city:
-            filtered = [
-                c for c in self.COLLECTION_CENTERS 
-                if c['city'].lower() == city.strip().lower()
-            ]
-            return Response({"city": city, "centers": filtered}, status=status.HTTP_200_OK)
+            queryset = queryset.filter(city__iexact=city.strip())
+            serializer = DisposalCenterSerializer(queryset, many=True)
+            return Response({"city": city, "centers": serializer.data}, status=status.HTTP_200_OK)
 
-        return Response({"total_centers": len(self.COLLECTION_CENTERS), "centers": self.COLLECTION_CENTERS}, status=status.HTTP_200_OK)
+        serializer = DisposalCenterSerializer(queryset, many=True)
+        return Response(
+            {"total_centers": queryset.count(), "centers": serializer.data},
+            status=status.HTTP_200_OK,
+        )

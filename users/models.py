@@ -35,6 +35,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True)
     
     trust_score = models.IntegerField(default=0)
+    items_exchanged = models.IntegerField(default=0)
+    objects_scanned = models.IntegerField(default=0)
+    has_completed_onboarding = models.BooleanField(default=False)
     device_fingerprint_id = models.CharField(max_length=255, null=True, blank=True)
     is_verified = models.BooleanField(default=False)
     
