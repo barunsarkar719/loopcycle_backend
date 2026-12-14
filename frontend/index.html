@@ -42,8 +42,12 @@
             line-height: 1.6;
         }
 
+        html, body {
+            overflow-x: hidden;
+        }
+
         /* NAVBAR */
-        nav {
+        nav:not(.mobile-bottom-nav) {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -1002,7 +1006,7 @@
                 radial-gradient(circle at 88% 22%, rgba(27, 67, 50, 0.08), transparent 36%);
         }
 
-        nav {
+        nav:not(.mobile-bottom-nav) {
             background: rgba(255, 255, 255, 0.82);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
@@ -1097,7 +1101,7 @@
 
         /* MOBILE APP INTERFACE (< 899px) */
         @media (max-width: 899px) {
-            nav {
+            nav:not(.mobile-bottom-nav) {
                 padding: 12px 16px;
             }
             .nav-links {
@@ -1646,18 +1650,21 @@
     .mobile-bottom-nav {
         display: none;
         position: fixed;
-        bottom: 0;
+        top: auto !important;
+        bottom: 0 !important;
         left: 0;
         right: 0;
-        background: rgba(255, 255, 255, 0.92);
+        height: auto;
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border-top: 1px solid var(--border);
+        border-bottom: none;
         z-index: 950;
-        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
         justify-content: space-around;
         align-items: center;
-        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
     }
     .mobile-bottom-nav button {
         background: none;
@@ -1670,7 +1677,7 @@
         align-items: center;
         gap: 3px;
         cursor: pointer;
-        padding: 5px 10px;
+        padding: 6px 10px;
         border-radius: 12px;
         transition: 0.2s;
     }
@@ -1679,11 +1686,14 @@
         color: var(--primary);
         background: var(--accent-light);
     }
-    .mobile-bottom-nav .mob-post-btn {
+    .mobile-bottom-nav .mob-post-btn,
+    .mobile-bottom-nav .mob-post-btn span {
         background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
-        color: #fff !important;
-        padding: 8px 14px;
-        border-radius: 999px;
+        color: #ffffff !important;
+    }
+    .mobile-bottom-nav .mob-post-btn {
+        padding: 7px 14px;
+        border-radius: 16px;
         box-shadow: 0 6px 16px rgba(20, 153, 114, 0.35);
     }
     @media (max-width: 899px) {
