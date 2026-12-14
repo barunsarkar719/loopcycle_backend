@@ -7,16 +7,20 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    
+
     # All REST API endpoints
     path('api/', include('users.urls')),
     path('api/', include('listings.urls')),
     path('api/', include('messaging.urls')),
     path('api/', include('ecolens.urls')),
 
-    # Load your frontend directly at http://127.0.0.1:8000/ (never cache stale HTML)
+    # Multi-page frontend routes (never cache stale HTML)
     path('', never_cache(TemplateView.as_view(template_name='index.html')), name='home'),
+    path('ecolens/', never_cache(TemplateView.as_view(template_name='ecolens.html')), name='ecolens-page'),
+    path('exchange/', never_cache(TemplateView.as_view(template_name='exchange.html')), name='exchange-page'),
+    path('impact/', never_cache(TemplateView.as_view(template_name='impact.html')), name='impact-page'),
+    path('donate/', never_cache(TemplateView.as_view(template_name='donate.html')), name='donate-page'),
 ]
 
-# Serve CSS and JS files cleanly
+# Serve CSS, JS, and media assets cleanly
 urlpatterns += static('/', document_root=settings.BASE_DIR / 'frontend')

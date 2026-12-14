@@ -414,9 +414,13 @@ function category(name) {
 }
 
 function explore() {
-    selectedCategory = "All";
     const section = document.getElementById("explore");
-    if (section) section.scrollIntoView({ behavior: "smooth" });
+    if (!section) {
+        window.location.href = "/exchange/";
+        return;
+    }
+    selectedCategory = "All";
+    section.scrollIntoView({ behavior: "smooth" });
     fetchListingsFromBackend("All");
 }
 
@@ -633,6 +637,13 @@ async function openProfile() {
             localStorage.setItem("loopcycleUser", JSON.stringify(fresh));
         }
     } catch (e) {}
+
+    if (cachedListings.length === 0) {
+        try {
+            const lr = await fetch(`${API_BASE_URL}/listings/`);
+            if (lr.ok) cachedListings = await lr.json();
+        } catch (e) {}
+    }
 
     const latestUser = getUser() || user;
     const nameEl = document.getElementById("profileName");
@@ -1230,7 +1241,11 @@ async function loadDisposalCenters(materialHint = "") {
 
 function goToDisposalCenters(materialHint = "") {
     const sec = document.getElementById("disposalCenters");
-    if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    if (!sec) {
+        window.location.href = `/ecolens/${materialHint ? `?material=${encodeURIComponent(materialHint)}` : ""}#disposalCenters`;
+        return;
+    }
+    sec.scrollIntoView({ behavior: "smooth" });
     loadDisposalCenters(materialHint);
 }
 
@@ -1328,9 +1343,18 @@ function renderOnboardingSlide(runDemo = false) {
         `;
     }
     if (actionWrap) {
-        actionWrap.innerHTML = currentOnboardingStep === 1
-            ? `<button type="button" onclick="analyzeWithEcoLens('Plastic Bottle')" style="width:100%;padding:9px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13px;cursor:pointer;">${slide.actionLabel}</button>`
-            : "";
+        const actions = {
+            1: document.getElementById("ecolens")
+                ? `<button type="button" onclick="analyzeWithEcoLens('Plastic Bottle')" style="width:100%;padding:9px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13px;cursor:pointer;">🔍 Run Live Plastic Bottle Scan</button>`
+                : `<a href="/ecolens/?demo=bottle" onclick="completeOnboarding()" style="display:block;text-align:center;text-decoration:none;padding:9px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13px;">📷 Open EcoLens Page &amp; Run Live Demo →</a>`,
+            2: document.getElementById("explore")
+                ? ""
+                : `<a href="/exchange/" onclick="completeOnboarding()" style="display:block;text-align:center;text-decoration:none;padding:9px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13px;">🔄 Open Circular Exchange Page →</a>`,
+            3: document.getElementById("impact")
+                ? ""
+                : `<a href="/impact/" onclick="completeOnboarding()" style="display:block;text-align:center;text-decoration:none;padding:9px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13px;">📊 Open Live Impact Dashboard →</a>`
+        };
+        actionWrap.innerHTML = actions[currentOnboardingStep] || "";
     }
     if (prevBtn) prevBtn.style.visibility = currentOnboardingStep === 0 ? "hidden" : "visible";
     if (nextBtn) nextBtn.textContent = currentOnboardingStep === ONBOARDING_SLIDES.length - 1 ? "Finish & Explore ✓" : "Next Live Step →";
@@ -1397,11 +1421,18 @@ document.addEventListener("keydown", function (event) {
 // =========================================================================
 
 window.addEventListener("DOMContentLoaded", () => {
-    renderImpactAccordion();
     updateNav();
-    fetchListingsFromBackend("All");
-    loadDisposalCenters();
-    loadLiveImpactStats();
+    if (document.getElementById("optionsContainer")) renderImpactAccordion();
+    if (document.getElementById("listingGrid")) fetchListingsFromBackend("All");
+    if (document.getElementById("kpiScanned")) loadLiveImpactStats();
+
+    const params = new URLSearchParams(window.location.search);
+    if (document.getElementById("disposalCentersList")) {
+        loadDisposalCenters(params.get("material") || "");
+    }
+    if (document.getElementById("ecolens") && params.get("demo") === "bottle") {
+        setTimeout(() => analyzeWithEcoLens("Plastic Bottle"), 250);
+    }
 
     try {
         if (!localStorage.getItem("lc2_tour_done")) {

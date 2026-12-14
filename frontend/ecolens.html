@@ -1,0 +1,80 @@
+{% extends '_base.html' %}
+
+{% block title %}EcoLens AI Scanner — LoopCycle 2.0{% endblock %}
+
+{% block content %}
+<!-- ECOLENS AI SCANNER SECTION -->
+<section class="section" id="ecolens" style="padding: 28px 6% 18px;">
+    <div id="ecolensCardShell" class="lc2-scan-shell" style="max-width: 820px; margin: 0 auto; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 22px; padding: 24px; box-shadow: 0 12px 32px rgba(27,67,50,0.06);">
+        <div class="lc2-scan-laser"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+                <span style="display: inline-block; background: var(--accent-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;">ECOLENS AI • VISION 2027</span>
+                <h1 style="font-size: 24px; color: var(--primary); margin: 0;">Scan an Object for Reuse &amp; Recycling</h1>
+            </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+            Use your live camera, upload a photo, or type any object to see its Material Type, Recycling &amp; DIY Potential (%), reuse ideas, and an interactive Before/After DIY visualization.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
+            <label for="ecolensImageInput" style="flex: 1; min-width: 170px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-light); color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                📁 Upload Photo
+            </label>
+            <input type="file" id="ecolensImageInput" accept="image/*" capture="environment" style="display: none;" onchange="previewEcoLensPhoto(event)">
+            <button type="button" id="ecolensCamBtn" onclick="toggleEcoLensCamera()" style="padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent); background: #fff; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                📷 Live Camera
+            </button>
+            <input type="text" id="ecolensHintInput" placeholder="Or type an object (bottle, book, earbuds, jar, can)..." onkeydown="if(event.key==='Enter') analyzeWithEcoLens()" style="flex: 1.4; min-width: 200px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); font-size: 14px; outline: none;">
+            <button type="button" id="ecolensAnalyzeBtn" onclick="analyzeWithEcoLens()" style="padding: 12px 20px; border-radius: 14px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">
+                Analyze →
+            </button>
+        </div>
+
+        <div id="ecolensCameraBox" style="display: none; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #111613;">
+            <video id="ecolensVideo" autoplay playsinline muted style="width: 100%; max-height: 220px; object-fit: cover; display: block;"></video>
+            <div style="padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; background: #18201c;">
+                <span style="font-size: 12px; color: #cbd5d0;">Point camera at object</span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" onclick="captureEcoLensCamera()" style="padding: 7px 14px; border-radius: 10px; border: none; background: var(--accent); color: white; font-size: 12px; font-weight: 700; cursor: pointer;">Capture &amp; Scan</button>
+                    <button type="button" onclick="stopEcoLensCamera()" style="padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: white; font-size: 12px; cursor: pointer;">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Quick Demo Scans:</span>
+            <button type="button" onclick="analyzeWithEcoLens('Plastic Bottle')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🧴 Plastic Bottle</button>
+            <button type="button" onclick="analyzeWithEcoLens('Engineering Textbook')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">📚 Textbook</button>
+            <button type="button" onclick="analyzeWithEcoLens('Wired Earbuds')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🎧 Earbuds</button>
+            <button type="button" onclick="analyzeWithEcoLens('Glass Jar')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🫙 Glass Jar</button>
+            <button type="button" onclick="analyzeWithEcoLens('Aluminum Can')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🥫 Aluminum Can</button>
+            <button type="button" onclick="analyzeWithEcoLens('Cardboard Box')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">📦 Cardboard Box</button>
+        </div>
+
+        <div id="ecolensPreviewBox" style="display: none; margin-bottom: 14px;">
+            <img id="ecolensPreviewImg" src="" alt="EcoLens Preview" style="max-height: 200px; max-width: 100%; border-radius: 12px; border: 1px solid var(--border); object-fit: cover;">
+        </div>
+
+        <div id="ecolensResultBox" style="display: none;"></div>
+    </div>
+</section>
+
+<!-- DISPOSAL CENTERS DIRECTORY -->
+<section class="section" id="disposalCenters" style="padding: 18px 6% 36px;">
+    <div style="max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+                <span style="display: inline-block; background: var(--accent-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;">SDG 12 · RESPONSIBLE DISPOSAL</span>
+                <h2 style="font-size: 20px; color: var(--primary); margin: 0;">Authorized Drop-Off &amp; E-Waste Centers</h2>
+            </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+            <input type="text" id="disposalCityFilter" placeholder="Filter by city (e.g. Bengaluru)" style="flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;">
+            <input type="text" id="disposalMaterialFilter" placeholder="Material (e.g. Laptops, Batteries)" style="flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;">
+            <button type="button" onclick="loadDisposalCenters()" style="padding: 10px 18px; border-radius: 10px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">Search</button>
+        </div>
+        <div id="disposalCentersList" style="display: grid; gap: 10px;"></div>
+    </div>
+</section>
+{% endblock %}

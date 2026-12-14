@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1b4332">
+    <link rel="manifest" href="/manifest.json">
+    <title>{% block title %}LoopCycle 2.0 — Transform Waste into Opportunity{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css?v=4">
+</head>
+<body>
+
+<!-- NAVBAR (Multi-Page Desktop + Compact Mobile App Header) -->
+<nav>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <a href="/" class="logo">Loop<span>Cycle</span> <span style="font-size:11px;font-weight:700;background:var(--accent-light);color:var(--primary);padding:3px 8px;border-radius:999px;vertical-align:middle;">2.0</span></a>
+        <span class="lc2-live-pill"><span class="lc2-live-dot"></span> Live DB</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="{% if request.path == '/' %}active-page{% endif %}">Home</a>
+        <a href="/ecolens/" class="{% if request.path == '/ecolens/' %}active-page{% endif %}">EcoLens AI</a>
+        <a href="/exchange/" class="{% if request.path == '/exchange/' %}active-page{% endif %}">Circular Exchange</a>
+        <a href="/impact/" class="{% if request.path == '/impact/' %}active-page{% endif %}">Impact Dashboard</a>
+        <a href="/donate/" class="{% if request.path == '/donate/' %}active-page{% endif %}">Donate</a>
+    </div>
+    <div class="nav-buttons">
+        <button type="button" onclick="openOnboarding(0, true)" style="background:transparent;border:1px solid var(--accent);color:var(--primary);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">🎓 Live Demo</button>
+        <button class="nav-list-btn" type="button" onclick="openListing()">+ List Item</button>
+        <a href="javascript:void(0)" class="login" onclick="openAuth('login')">Log in</a>
+        <button class="signup" type="button" onclick="openAuth('signup')">Sign up</button>
+        <button id="accountNav" class="signup" type="button" style="display:none" onclick="openProfile()">Profile</button>
+    </div>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ZERO-MONEY BARTER LISTING MODAL -->
+<div id="listingModal" class="modal-overlay">
+  <div class="listing-modal-content">
+    <button class="modal-close" type="button" onclick="closeListing()">×</button>
+    <div class="listing-modal-header">
+      <h2>List for Circular Exchange</h2>
+      <p>Zero money involved — share what you have and what you're looking for.</p>
+    </div>
+    <form id="listingForm" onsubmit="saveListing(event)">
+      <div class="modal-form-group">
+        <label>Item Name</label>
+        <input id="itemTitle" type="text" placeholder="e.g. Engineering Mathematics Book / USB-C Earbuds" required>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="modal-form-group">
+          <label>Category</label>
+          <select id="itemCategory" required>
+            <option value="">Choose category</option>
+            <option value="books">📚 Books / Textbooks</option>
+            <option value="electronics_accessories">🎧 Earbuds &amp; Accessories</option>
+            <option value="stationery">📝 Study Materials</option>
+            <option value="household">♻️ Reusable Items</option>
+            <option value="other">✨ Other</option>
+          </select>
+        </div>
+        <div class="modal-form-group">
+          <label>Condition</label>
+          <select id="itemCondition" required>
+            <option value="like_new">Like New</option>
+            <option value="good" selected>Good</option>
+            <option value="fair">Fair</option>
+            <option value="needs_minor_repair">Needs Minor Repair</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-form-group">
+        <label>Looking For (Zero-Money Swap)</label>
+        <input id="itemLookingFor" type="text" placeholder="e.g. Python Notes, Steel Flask, or Open to offers">
+      </div>
+      <div class="modal-form-group">
+        <label>Photo (Optional)</label>
+        <input id="itemPhoto" type="file" accept="image/*" onchange="previewListingPhoto(event)" style="font-size: 12px;">
+        <div class="photo-drop-box" id="photoPreview">Choose a photo of your item</div>
+      </div>
+      <div class="modal-form-group">
+        <label>Description</label>
+        <textarea id="itemDescription" rows="3" placeholder="Share condition, usage, and campus/meetup preference." required></textarea>
+      </div>
+      <button class="publish-btn" type="submit">Publish Zero-Money Listing →</button>
+    </form>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuth()">×</button>
+    <div id="loginFormBox">
+      <h2>Welcome Back</h2>
+      <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 12px;">Log in to list items, propose barters, and earn Trust Score.</p>
+      <button type="button" onclick="demoLogin()" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13.5px;cursor:pointer;margin-bottom:14px;">⚡ 1-Click Instant Demo Login</button>
+      <form onsubmit="loginUser(event)">
+        <div class="modal-form-group"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" required></div>
+        <div class="modal-form-group"><label>Password</label><input id="loginPassword" type="password" placeholder="••••••••" required></div>
+        <button class="primary-btn modal-full-btn" type="submit">Log in →</button>
+      </form>
+      <div class="modal-switch">New to LoopCycle? <button onclick="switchAuth('signup')">Create an account</button></div>
+    </div>
+    <div id="signupFormBox" style="display:none">
+      <h2>Join LoopCycle 2.0</h2>
+      <div style="background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 14px;">
+        <span>🛡️</span> Verified Circular Member Account
+      </div>
+      <form onsubmit="signupUser(event)">
+        <div class="modal-form-group"><label>Full Name</label><input id="signupName" type="text" placeholder="Your name" required></div>
+        <div class="modal-form-group"><label>Email</label><input id="signupEmail" type="email" placeholder="you@example.com" required></div>
+        <div class="modal-form-group"><label>Password</label><input id="signupPassword" type="password" placeholder="Create a password" minlength="6" required></div>
+        <button class="primary-btn modal-full-btn" type="submit">Create account →</button>
+      </form>
+      <div class="modal-switch">Already a member? <button onclick="switchAuth('login')">Log in</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTION & BARTER DETAILS MODAL -->
+<div id="actionModal" class="modal-overlay">
+  <div class="modal-box action-modal-content">
+    <button class="modal-close" type="button" onclick="closeActionModal()">×</button>
+    <div id="actionModalBody"></div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal-overlay">
+  <div class="modal-box" style="max-height:86vh;overflow-y:auto;">
+    <button class="modal-close" onclick="closeProfile()">×</button>
+    <div class="profile-top">
+      <div class="profile-avatar" id="profileAvatar">U</div>
+      <div><h3 id="profileName">Loop Member</h3><div id="profileEmail" style="font-size: 13.5px; color: var(--text-muted);"></div></div>
+    </div>
+    <h2>My Circular Profile</h2>
+    <div class="profile-stats">
+      <div class="profile-stat"><strong id="profileItemCount">0</strong><span>Listed</span></div>
+      <div class="profile-stat"><strong id="profileTrustScore">0</strong><span>Trust Score</span></div>
+      <div class="profile-stat"><strong id="profileScannedCount">0</strong><span>Scanned</span></div>
+    </div>
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 15px; margin-bottom: 8px;">My Listed Items</h3>
+      <div id="profileListings"></div>
+    </div>
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 15px; margin-bottom: 8px;">Incoming &amp; Outgoing Barter Offers</h3>
+      <div id="profileOffersContainer"></div>
+    </div>
+    <div style="display: flex; gap: 10px; margin: 15px 0 10px; flex-wrap: wrap;">
+      <button class="primary-btn" style="flex: 1; background: #0F6E56;" onclick="closeProfile(); openListing();">+ List Item</button>
+      <button class="secondary-btn" style="flex: 1;" onclick="closeProfile(); openOnboarding(0, true);">🎓 Replay Demo</button>
+    </div>
+    <button class="logout-btn" onclick="logoutUser()">Log out</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div>© 2026 LoopCycle 2.0 — SDG 12 Responsible Consumption &amp; Circular Economy</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+        <a href="/" style="color: var(--text-muted); text-decoration:none;">Home</a>
+        <a href="/ecolens/" style="color: var(--text-muted); text-decoration:none;">EcoLens</a>
+        <a href="/exchange/" style="color: var(--text-muted); text-decoration:none;">Exchange</a>
+        <a href="/impact/" style="color: var(--text-muted); text-decoration:none;">Impact</a>
+        <a href="/donate/" style="color: var(--text-muted); text-decoration:none;">Donate</a>
+    </div>
+</footer>
+
+<!-- MOBILE-FIRST APP BOTTOM NAVIGATION -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile App Navigation">
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}"><span>🏠</span>Home</a>
+    <a href="/ecolens/" class="{% if request.path == '/ecolens/' %}active{% endif %}"><span>📷</span>EcoLens</a>
+    <button type="button" class="mob-post-btn" onclick="openListing()"><span>➕</span>Post</button>
+    <a href="/exchange/" class="{% if request.path == '/exchange/' %}active{% endif %}"><span>🔄</span>Exchange</a>
+    <a href="/impact/" class="{% if request.path == '/impact/' %}active{% endif %}"><span>📊</span>Impact</a>
+</nav>
+
+<!-- INTERACTIVE LIVE GUIDED DEMO & ONBOARDING MODAL (WITH SKIP) -->
+<div id="onboardingModal" style="display:none;position:fixed;inset:0;background:rgba(15,24,19,0.52);backdrop-filter:blur(4px);z-index:2200;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--surface);max-width:450px;width:100%;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.28);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span id="onboardingStepBadge" style="font-size:12px;font-weight:700;color:var(--primary);background:var(--accent-light);padding:4px 12px;border-radius:999px;">Step 1 of 4 • Live Tour</span>
+            <button type="button" onclick="completeOnboarding()" style="background:rgba(23,23,15,0.06);border:none;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--text-muted);cursor:pointer;">Skip Demo ✕</button>
+        </div>
+        <div id="onboardingSlideBody"></div>
+        <div id="onboardingLiveActionWrap" style="margin-top:12px;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;">
+            <button type="button" id="onboardingPrevBtn" onclick="prevOnboardingSlide()" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:white;color:var(--text);font-weight:600;cursor:pointer;">← Back</button>
+            <button type="button" id="onboardingNextBtn" onclick="nextOnboardingSlide()" style="flex:1;padding:11px 16px;border-radius:12px;border:none;background:var(--primary);color:white;font-weight:700;cursor:pointer;">Next →</button>
+        </div>
+    </div>
+</div>
+
+<div id="lc2Toast" class="lc2-toast" role="status" aria-live="polite"></div>
+
+<script src="/static/script.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends '_base.html' %}
+
+{% block title %}Live Impact Dashboard — LoopCycle 2.0{% endblock %}
+
+{% block content %}
+<!-- LIVE IMPACT DASHBOARD -->
+<section class="section" id="impact" style="background: var(--primary); color: white; border-radius: 20px; margin: 28px 8%; text-align: center; padding: 44px 24px;">
+    <h1 style="color: white; font-size: 32px;">Live Impact Dashboard</h1>
+    <p style="color: #b7e4c7; margin-top: 8px;">Real-time database tracking across EcoLens scans, DIY projects, and zero-money Circular Exchanges (UN SDG 12.5).</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 30px; gap: 16px;">
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiScanned" style="font-size: 32px; color: #52b788; margin: 0;">0</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Objects Scanned</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiDiy" style="font-size: 32px; color: #52b788; margin: 0;">0</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">DIY Projects Completed</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiExchanged" style="font-size: 32px; color: #52b788; margin: 0;">0</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Items Exchanged</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiWaste" style="font-size: 32px; color: #52b788; margin: 0;">0 kg</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Waste Diverted</p>
+        </div>
+    </div>
+    <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; text-align: left;">
+        <div style="background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size: 13px; font-weight: 700; color: #b7e4c7;">🌱 Circularity Rank</span>
+                <span id="impactLevelBadge" style="background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">🌱 Rising Loop</span>
+            </div>
+            <div id="kpiCo2" style="font-size: 24px; font-weight: 700; color: #52b788; margin-top: 10px;">0 kg CO₂</div>
+            <p style="font-size: 12.5px; color: rgba(255,255,255,0.8); margin: 4px 0 12px;">Estimated carbon emissions prevented</p>
+            <button type="button" onclick="resetLc2Impact()" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;">🔄 Sync Live DB</button>
+        </div>
+        <div style="background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px;">
+            <div style="font-size: 13px; font-weight: 700; color: #b7e4c7; margin-bottom: 8px;">⚡ Live Impact Activity Log</div>
+            <ul id="impactFeedList" style="list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.92);"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+    <div class="section-heading">
+        <h2>How LoopCycle 2.0 Works</h2>
+        <p>Three simple steps from waste to circular opportunity.</p>
+    </div>
+    <div class="steps">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h4>Scan with EcoLens</h4>
+            <p>Upload, capture, or type an object to see its material, recycling score, and DIY upcycle visualization.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h4>Propose Zero-Money Barter</h4>
+            <p>List Books, Earbuds, Study Materials, or Reusable Items and negotiate swaps via 1-to-1 chat.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h4>Track Live Impact</h4>
+            <p>Complete DIY projects (+5 Trust) and barters (+10 Trust) to divert landfill waste in real time.</p>
+        </div>
+    </div>
+</section>
+
+<!-- TRUST LAYER -->
+<section class="section" id="trust">
+    <div class="section-heading">
+        <h2>Built on Circular Trust, Zero Money</h2>
+        <p>Safe peer-to-peer bartering with real database reputation.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
+        <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
+            <div style="font-size: 32px; margin-bottom: 10px;">💚</div>
+            <h4>100% Zero-Money Barter</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">No cash, no fees, no payment gateways. Exchange useful goods directly with students and neighbors.</p>
+        </div>
+        <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
+            <div style="font-size: 32px; margin-bottom: 10px;">⭐</div>
+            <h4>Live Trust Scores (+10)</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Every completed barter exchange awards +10 Trust Score directly in our database (+5 for completed DIYs).</p>
+        </div>
+        <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
+            <div style="font-size: 32px; margin-bottom: 10px;">💬</div>
+            <h4>1-to-1 Safe Listing Chat</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Coordinate campus or public drop-off meetups directly inside each listing without sharing private contacts.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

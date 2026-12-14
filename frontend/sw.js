@@ -1,5 +1,14 @@
-const CACHE_NAME = "loopcycle-v3-live";
-const SHELL_ASSETS = ["/", "/script.js", "/manifest.json"];
+const CACHE_NAME = "loopcycle-v4-multipage";
+const SHELL_ASSETS = [
+  "/",
+  "/ecolens/",
+  "/exchange/",
+  "/impact/",
+  "/donate/",
+  "/static/styles.css?v=4",
+  "/static/script.js?v=4",
+  "/manifest.json"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -17,7 +26,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first so normal reloads & mobile link opens always get the latest live site,
+// Network-first so normal reloads & mobile opens always get the latest live page,
 // falling back to cache only when offline.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.url.includes("/api/")) {
