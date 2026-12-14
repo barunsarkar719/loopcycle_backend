@@ -1065,14 +1065,25 @@
             Snap or upload a photo of any item to see its material, Recycling &amp; DIY Potential, disposal steps, and a Before/After reuse concept.
         </p>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
             <label for="ecolensImageInput" style="flex: 1; min-width: 200px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-light); color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer;">
-                📷 Snap or Upload Photo
+                📷 Snap / Upload Photo
             </label>
             <input type="file" id="ecolensImageInput" accept="image/*" capture="environment" style="display: none;" onchange="previewEcoLensPhoto(event)">
+            <input type="text" id="ecolensHintInput" placeholder="Or type an object (e.g. bottle, book, earbuds, jar, can)..." onkeydown="if(event.key==='Enter') analyzeWithEcoLens()" style="flex: 1.3; min-width: 220px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); font-size: 14px; outline: none;">
             <button type="button" id="ecolensAnalyzeBtn" onclick="analyzeWithEcoLens()" style="padding: 12px 22px; border-radius: 14px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">
                 Analyze with EcoLens →
             </button>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Quick Demo Scans:</span>
+            <button type="button" onclick="analyzeWithEcoLens('Plastic Bottle')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🧴 Plastic Bottle</button>
+            <button type="button" onclick="analyzeWithEcoLens('Engineering Textbook')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">📚 Textbook</button>
+            <button type="button" onclick="analyzeWithEcoLens('Wired Earbuds')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🎧 Earbuds</button>
+            <button type="button" onclick="analyzeWithEcoLens('Glass Jar')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🫙 Glass Jar</button>
+            <button type="button" onclick="analyzeWithEcoLens('Aluminum Can')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">🥫 Aluminum Can</button>
+            <button type="button" onclick="analyzeWithEcoLens('Cardboard Box')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;">📦 Cardboard Box</button>
         </div>
 
         <div id="ecolensPreviewBox" style="display: none; margin-bottom: 14px;">
@@ -1238,13 +1249,30 @@
 </section>
 
 <!-- 5. OUR IMPACT -->
-<section class="section" id="impact" style="background: var(--primary); color: white; border-radius: 20px; margin: 20px 8%; text-align: center; padding: 50px 20px;">
-    <h2 style="color: white; font-size: 32px;">Every Loop Creates Measurable Impact</h2>
-    <p style="color: #b7e4c7; margin-top: 8px;">Directly addressing UN SDG 12 (Target 12.5) by keeping useful assets circulating.</p>
-    <div style="display: flex; justify-content: space-around; margin-top: 36px; flex-wrap: wrap; gap: 20px;">
-        <div><h3 style="font-size: 36px; color: #52b788;">12,480+</h3><p>Items Reused</p></div>
-        <div><h3 style="font-size: 36px; color: #52b788;">8,600 kg</h3><p>Landfill Waste Avoided</p></div>
-        <div><h3 style="font-size: 36px; color: #52b788;">4,200+</h3><p>Verified Loop Members</p></div>
+<section class="section" id="impact" style="background: var(--primary); color: white; border-radius: 20px; margin: 20px 8%; text-align: center; padding: 44px 24px;">
+    <h2 style="color: white; font-size: 32px;">Impact Dashboard</h2>
+    <p style="color: #b7e4c7; margin-top: 8px;">Live tracking across EcoLens scans, DIY projects, and zero-money Circular Exchanges (UN SDG 12.5).</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 30px; gap: 16px;">
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiScanned" style="font-size: 32px; color: #52b788; margin: 0;">1,284</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Objects Scanned</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiDiy" style="font-size: 32px; color: #52b788; margin: 0;">412</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">DIY Projects Completed</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiExchanged" style="font-size: 32px; color: #52b788; margin: 0;">896</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Items Exchanged</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 18px; border-radius: 16px;">
+            <h3 id="kpiWaste" style="font-size: 32px; color: #52b788; margin: 0;">1,940 kg</h3>
+            <p style="margin: 6px 0 0; font-size: 14px;">Waste Diverted</p>
+        </div>
+    </div>
+    <div style="margin-top: 22px; background: rgba(0,0,0,0.2); border-radius: 14px; padding: 14px 18px; text-align: left;">
+        <div style="font-size: 13px; font-weight: 700; color: #b7e4c7; margin-bottom: 8px;">⚡ Live Impact Activity Log</div>
+        <ul id="impactFeedList" style="list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.92);"></ul>
     </div>
 </section>
 

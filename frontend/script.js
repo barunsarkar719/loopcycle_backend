@@ -700,12 +700,21 @@ function previewEcoLensPhoto(event) {
     reader.readAsDataURL(file);
 }
 
-async function analyzeWithEcoLens() {
+async function analyzeWithEcoLens(hintOverride) {
     const resultBox = document.getElementById("ecolensResultBox");
     const btn = document.getElementById("ecolensAnalyzeBtn");
-    if (!ecoLensSelectedFile) {
-        alert("Please snap or upload an image first.");
+    const hintInput = document.getElementById("ecolensHintInput");
+    const objectHint = (typeof hintOverride === "string" && hintOverride.trim())
+        ? hintOverride.trim()
+        : (hintInput ? hintInput.value.trim() : "");
+
+    if (!ecoLensSelectedFile && !objectHint) {
+        alert("Please snap/upload an image or type an object name (or click a Quick Demo Scan).");
         return;
+    }
+
+    if (hintInput && typeof hintOverride === "string") {
+        hintInput.value = hintOverride;
     }
 
     if (btn) {
@@ -719,7 +728,12 @@ async function analyzeWithEcoLens() {
 
     try {
         const formData = new FormData();
-        formData.append("image", ecoLensSelectedFile);
+        if (ecoLensSelectedFile) {
+            formData.append("image", ecoLensSelectedFile);
+        }
+        if (objectHint) {
+            formData.append("object_hint", objectHint);
+        }
         const user = getUser();
         if (user && user.id) {
             formData.append("user_id", user.id);
@@ -740,10 +754,11 @@ async function analyzeWithEcoLens() {
             localStorage.setItem("loopcycleUser", JSON.stringify(user));
         }
 
+        recordLc2Impact("scan", `Scanned ${data.scan.object_name} (+1 kg potential)`);
         renderEcoLensResult(data.scan);
     } catch (err) {
         if (resultBox) {
-            resultBox.innerHTML = `<p style="color: #b91c1c; font-size: 14px;">Could not analyze image: ${escapeHtml(err.message)}</p>`;
+            resultBox.innerHTML = `<p style="color: #b91c1c; font-size: 14px;">Could not analyze object: ${escapeHtml(err.message)}</p>`;
         }
     } finally {
         if (btn) {
@@ -752,6 +767,75 @@ async function analyzeWithEcoLens() {
         }
     }
 }
+
+function updateEcoLensCompareSlider(val) {
+    const pct = Math.max(0, Math.min(100, Number(val)));
+    const afterLayer = document.getElementById("lc2AfterLayer");
+    const divider = document.getElementById("lc2CompareDivider");
+    if (afterLayer) afterLayer.style.clipPath = `inset(0 0 0 ${100 - pct}%)`;
+    if (divider) divider.style.left = `${100 - pct}%`;
+}
+
+function completeEcoLensDiy(afterLabel) {
+    recordLc2Impact("diy", `Completed DIY: ${afterLabel || "Upcycled Project"} (+2 kg diverted)`);
+    const btn = document.getElementById("lc2CompleteDiyBtn");
+    if (btn) {
+        btn.textContent = "✓ DIY Logged to Impact Dashboard!";
+        btn.disabled = true;
+        btn.style.opacity = "0.8";
+    }
+    updateEcoLensCompareSlider(100);
+    const slider = document.getElementById("lc2CompareSlider");
+    if (slider) slider.value = 100;
+}
+
+const LC2_IMPACT_KEY = "lc2_backend_impact_v1";
+const lc2ImpactState = (() => {
+    try {
+        const raw = localStorage.getItem(LC2_IMPACT_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+        scanned: 1284,
+        diy: 412,
+        exchanged: 896,
+        wasteKg: 1940,
+        feed: [
+            { text: "Scanned Reusable Plastic Bottle (+1 kg potential)", time: "Ready" },
+            { text: "Completed DIY: Self-Watering Desk Planter (+2 kg diverted)", time: "Ready" }
+        ]
+    };
+})();
+
+function renderLc2ImpactDashboard() {
+    const s = document.getElementById("kpiScanned");
+    const d = document.getElementById("kpiDiy");
+    const e = document.getElementById("kpiExchanged");
+    const w = document.getElementById("kpiWaste");
+    const f = document.getElementById("impactFeedList");
+    if (s) s.textContent = lc2ImpactState.scanned.toLocaleString();
+    if (d) d.textContent = lc2ImpactState.diy.toLocaleString();
+    if (e) e.textContent = lc2ImpactState.exchanged.toLocaleString();
+    if (w) w.textContent = lc2ImpactState.wasteKg.toLocaleString() + " kg";
+    if (f) {
+        f.innerHTML = (lc2ImpactState.feed || []).map(item =>
+            `<li style="display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,0.08);padding:7px 10px;border-radius:8px;"><span>${escapeHtml(item.text)}</span><span style="opacity:0.7;">${escapeHtml(item.time)}</span></li>`
+        ).join("");
+    }
+}
+
+function recordLc2Impact(type, text) {
+    if (type === "scan") { lc2ImpactState.scanned += 1; lc2ImpactState.wasteKg += 1; }
+    if (type === "diy") { lc2ImpactState.diy += 1; lc2ImpactState.wasteKg += 2; }
+    if (type === "exchange") { lc2ImpactState.exchanged += 1; lc2ImpactState.wasteKg += 3; }
+    const now = new Date();
+    const t = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    lc2ImpactState.feed = [{ text, time: t }, ...(lc2ImpactState.feed || [])].slice(0, 8);
+    try { localStorage.setItem(LC2_IMPACT_KEY, JSON.stringify(lc2ImpactState)); } catch (e) {}
+    renderLc2ImpactDashboard();
+}
+
+document.addEventListener("DOMContentLoaded", renderLc2ImpactDashboard);
 
 function renderEcoLensResult(scan) {
     const resultBox = document.getElementById("ecolensResultBox");
@@ -793,23 +877,31 @@ function renderEcoLensResult(scan) {
                 </ul>
             </div>
 
-            <div style="border: 1px solid var(--accent); background: var(--accent-light); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">✨ Before / After Reuse Concept</div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
-                    <div style="background: white; padding: 10px; border-radius: 10px;">
-                        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">BEFORE</div>
-                        <div style="font-weight: 700; font-size: 14px; color: var(--text);">${escapeHtml(ba.before_label || scan.object_name)}</div>
-                        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">${escapeHtml(ba.before_summary || "")}</p>
-                    </div>
-                    <div style="background: white; padding: 10px; border-radius: 10px;">
-                        <div style="font-size: 11px; font-weight: 700; color: var(--accent);">AFTER (${escapeHtml(ba.reuse_tag || "Upcycled")})</div>
-                        <div style="font-weight: 700; font-size: 14px; color: var(--primary);">${escapeHtml(ba.after_label || "Upcycled Item")}</div>
-                        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">${escapeHtml(ba.after_summary || "")}</p>
-                    </div>
+            <div style="border: 1px solid var(--accent); background: #18201c; color: #f7f7ef; padding: 14px; border-radius: 14px; margin-bottom: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 12px; font-weight: 700; color: #7ef2c4;">✨ Interactive Before / After DIY Visualization</span>
+                    <span style="font-size: 11px; color: #cbd5d0;">Drag slider to compare</span>
                 </div>
+                <div style="position: relative; height: 115px; border-radius: 12px; overflow: hidden; background: #262220;">
+                    <div style="position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #2b2623, #1b1817); z-index: 1;">
+                        <div style="font-size: 11px; font-weight: 700; color: #f3b49f;">BEFORE (WASTE)</div>
+                        <div style="font-weight: 700; font-size: 14px; margin-top: 2px;">${escapeHtml(ba.before_label || scan.object_name)}</div>
+                        <p style="margin: 4px 0 0; font-size: 12px; color: #cbd5d0;">${escapeHtml(ba.before_summary || "")}</p>
+                    </div>
+                    <div id="lc2AfterLayer" style="position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #0f3d2c, #186b4c); z-index: 2; clip-path: inset(0 0 0 50%);">
+                        <div style="font-size: 11px; font-weight: 700; color: #7ef2c4;">AFTER (${escapeHtml(ba.reuse_tag || "Upcycled")})</div>
+                        <div style="font-weight: 700; font-size: 14px; margin-top: 2px;">${escapeHtml(ba.after_label || "Upcycled Item")}</div>
+                        <p style="margin: 4px 0 0; font-size: 12px; color: #e2f5ec;">${escapeHtml(ba.after_summary || "")}</p>
+                    </div>
+                    <div id="lc2CompareDivider" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #fff; z-index: 3; pointer-events: none;"></div>
+                </div>
+                <input id="lc2CompareSlider" type="range" min="0" max="100" value="50" oninput="updateEcoLensCompareSlider(this.value)" style="width: 100%; margin-top: 10px; accent-color: #18a878; cursor: ew-resize;">
             </div>
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" id="lc2CompleteDiyBtn" onclick="completeEcoLensDiy('${escapeHtml(ba.after_label || "DIY Project")}')" style="padding: 10px 16px; border-radius: 12px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                    ✓ Complete DIY Project
+                </button>
                 <button type="button" onclick="openListing()" style="padding: 10px 16px; border-radius: 12px; border: none; background: var(--accent); color: white; font-weight: 600; font-size: 13.5px; cursor: pointer;">
                     List on Circular Exchange
                 </button>

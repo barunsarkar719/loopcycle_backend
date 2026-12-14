@@ -10,12 +10,131 @@ from .models import EcoScan
 from .serializers import EcoScanSerializer
 
 
-def _fallback_analysis():
-    """Deterministic fallback when GEMINI_API_KEY is not configured or unreachable."""
+def _fallback_analysis(hint=""):
+    """Smart deterministic fallback when GEMINI_API_KEY is not configured or unreachable."""
+    q = (hint or "").lower()
+
+    if any(k in q for k in ("book", "note", "paper", "textbook", "notebook")):
+        return {
+            "object_name": "Used Engineering Textbook / Notes",
+            "material_type": "Recyclable Paper & Cardboard",
+            "recycling_potential": 95,
+            "diy_potential": 72,
+            "disposal_guidance": (
+                "Keep dry and clean. List on Circular Exchange for another student, "
+                "or place in the dry paper recycling bin."
+            ),
+            "diy_ideas": [
+                "List on Circular Exchange for ₹0 to help a junior student.",
+                "Repurpose blank margins and covers into a pocket sketchbook.",
+                "Donate to a local campus study hub."
+            ],
+            "before_after_concept": {
+                "before_label": "Unused Semester Book",
+                "before_summary": "Sitting idle on a shelf after exams.",
+                "after_label": "Circulated Study Resource",
+                "after_summary": "Passed to a peer, saving 1.2 kg of paper.",
+                "reuse_tag": "Circular Exchange"
+            }
+        }
+
+    if any(k in q for k in ("ear", "bud", "wire", "cable", "charger", "headphone")):
+        return {
+            "object_name": "Wired / Wireless Earbuds",
+            "material_type": "E-Waste (ABS Plastic + Copper + Li-ion)",
+            "recycling_potential": 78,
+            "diy_potential": 45,
+            "disposal_guidance": (
+                "Never throw in regular trash. If working, sanitize and swap on Circular Exchange; "
+                "otherwise drop at a certified e-waste collection center."
+            ),
+            "diy_ideas": [
+                "Sanitize silicone tips and exchange working spares for ₹0.",
+                "Salvage tiny neodymium driver magnets for desk clips.",
+                "Drop copper cables at an e-waste recovery bin."
+            ],
+            "before_after_concept": {
+                "before_label": "Tangled / Spare Earbuds",
+                "before_summary": "E-waste with recoverable copper and battery cells.",
+                "after_label": "Recovered & Re-Circulated",
+                "after_summary": "Exchanged for reuse or routed to safe e-waste recovery.",
+                "reuse_tag": "E-Waste Loop"
+            }
+        }
+
+    if any(k in q for k in ("jar", "glass")):
+        return {
+            "object_name": "Glass Coffee / Mason Jar",
+            "material_type": "100% Recyclable Soda-Lime Glass",
+            "recycling_potential": 98,
+            "diy_potential": 94,
+            "disposal_guidance": (
+                "Rinse out residue, remove metal lid separately, and reuse or place in glass recycling."
+            ),
+            "diy_ideas": [
+                "Upcycle into an ambient fairy-light desk lantern.",
+                "Use as airtight pantry storage for coffee, tea, or dry snacks.",
+                "Turn into a propagation jar for indoor pothos cuttings."
+            ],
+            "before_after_concept": {
+                "before_label": "Empty Glass Jar",
+                "before_summary": "Heavy container headed for energy-intensive remelting.",
+                "after_label": "Ambient Desk Lantern",
+                "after_summary": "Cleaned and reused indefinitely at zero energy cost.",
+                "reuse_tag": "Zero-Energy Reuse"
+            }
+        }
+
+    if any(k in q for k in ("can", "tin", "alum", "metal")):
+        return {
+            "object_name": "Aluminum Beverage Can",
+            "material_type": "100% Infinitely Recyclable Aluminum",
+            "recycling_potential": 99,
+            "diy_potential": 76,
+            "disposal_guidance": (
+                "Rinse, crush lightly, and recycle in metal/dry waste — saves 95% energy vs. raw ore."
+            ),
+            "diy_ideas": [
+                "Smooth the rim and wrap with jute twine for a minimalist pen cup.",
+                "Craft a lightweight DIY camping stove or tealight reflector.",
+                "Recycle cleanly with local scrap collectors."
+            ],
+            "before_after_concept": {
+                "before_label": "Discarded Soda Can",
+                "before_summary": "High-value aluminum wasted in mixed trash.",
+                "after_label": "Metallic Desk Organizer",
+                "after_summary": "Repurposed into a durable stationery holder.",
+                "reuse_tag": "Metal Upcycle"
+            }
+        }
+
+    if any(k in q for k in ("box", "cardboard", "carton")):
+        return {
+            "object_name": "Corrugated Cardboard Box",
+            "material_type": "Corrugated Kraft Paperboard",
+            "recycling_potential": 94,
+            "diy_potential": 90,
+            "disposal_guidance": (
+                "Remove plastic packing tape, flatten completely, and keep dry for paper recycling."
+            ),
+            "diy_ideas": [
+                "Cut angled slots to build a magazine & notebook file rack.",
+                "Turn into a hidden desk cable-management box.",
+                "Shred unprinted panels as brown carbon for composting."
+            ],
+            "before_after_concept": {
+                "before_label": "Bulky Shipping Carton",
+                "before_summary": "Takes up bin volume and risks wet contamination.",
+                "after_label": "Modular Desk File Rack",
+                "after_summary": "Zero-cost organizer built in under 10 minutes.",
+                "reuse_tag": "DIY Organizer"
+            }
+        }
+
     return {
-        "object_name": "Reusable Plastic Bottle / Container",
+        "object_name": hint.strip().title() if hint and not any(k in q for k in ("bottle", "plastic", "pet")) else "Reusable Plastic Bottle / Container",
         "material_type": "PET Plastic (Type 1) & Polypropylene Cap",
-        "recycling_potential": 85,
+        "recycling_potential": 88,
         "diy_potential": 90,
         "disposal_guidance": (
             "Rinse thoroughly, remove the cap, flatten to save bin space, "
@@ -36,10 +155,10 @@ def _fallback_analysis():
     }
 
 
-def _analyze_with_gemini(image_b64, mime_type):
+def _analyze_with_gemini(image_b64, mime_type, hint=""):
     api_key = getattr(settings, 'GEMINI_API_KEY', '')
-    if not api_key:
-        return _fallback_analysis(), "fallback"
+    if not api_key or not image_b64:
+        return _fallback_analysis(hint), "fallback"
 
     prompt = (
         "Analyze this object for a student sustainability & circular-economy app (LoopCycle 2.0). "
@@ -74,7 +193,7 @@ def _analyze_with_gemini(image_b64, mime_type):
         parsed = json.loads(text)
         return parsed, "gemini"
     except Exception:
-        return _fallback_analysis(), "fallback"
+        return _fallback_analysis(hint), "fallback"
 
 
 class EcoLensAnalyzeView(APIView):
@@ -87,30 +206,34 @@ class EcoLensAnalyzeView(APIView):
     def post(self, request):
         image_file = request.FILES.get('image')
         image_data = request.data.get('image_data', '')
+        object_hint = request.data.get('object_hint', '')
         user_id = request.data.get('user_id')
 
         image_b64 = ""
         mime_type = "image/jpeg"
         preview_data = ""
+        hint = object_hint
 
         if image_file:
             raw = image_file.read()
             mime_type = image_file.content_type or "image/jpeg"
             image_b64 = base64.b64encode(raw).decode('utf-8')
             preview_data = f"data:{mime_type};base64,{image_b64}"
+            if not hint:
+                hint = image_file.name
         elif image_data and ',' in image_data:
             header, b64_part = image_data.split(',', 1)
             if ':' in header and ';' in header:
                 mime_type = header.split(':', 1)[1].split(';', 1)[0]
             image_b64 = b64_part
             preview_data = image_data
-        else:
+        elif not object_hint:
             return Response(
-                {"error": "Please upload an image file or provide image_data."},
+                {"error": "Please upload an image file, provide image_data, or enter an object_hint."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        analysis, source = _analyze_with_gemini(image_b64, mime_type)
+        analysis, source = _analyze_with_gemini(image_b64, mime_type, hint=hint)
 
         user = None
         if getattr(request, 'user', None) and request.user.is_authenticated:
