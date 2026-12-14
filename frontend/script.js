@@ -674,3 +674,145 @@ document.addEventListener("keydown", function(event) {
 // Initialize on page load
 updateNav();
 fetchListingsFromBackend("All");
+
+
+// =========================================================================
+// ECOLENS AI SCANNER (PHASE 2)
+// =========================================================================
+
+let ecoLensSelectedFile = null;
+
+function previewEcoLensPhoto(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    ecoLensSelectedFile = file;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const previewBox = document.getElementById("ecolensPreviewBox");
+        const previewImg = document.getElementById("ecolensPreviewImg");
+        if (previewBox && previewImg) {
+            previewImg.src = e.target.result;
+            previewBox.style.display = "block";
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+async function analyzeWithEcoLens() {
+    const resultBox = document.getElementById("ecolensResultBox");
+    const btn = document.getElementById("ecolensAnalyzeBtn");
+    if (!ecoLensSelectedFile) {
+        alert("Please snap or upload an image first.");
+        return;
+    }
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Analyzing...";
+    }
+    if (resultBox) {
+        resultBox.style.display = "block";
+        resultBox.innerHTML = `<p style="color: var(--text-muted); font-size: 14px;">Scanning object with EcoLens...</p>`;
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append("image", ecoLensSelectedFile);
+        const user = getUser();
+        if (user && user.id) {
+            formData.append("user_id", user.id);
+        }
+
+        const res = await fetch(`${API_BASE_URL}/ecolens/analyze/`, {
+            method: "POST",
+            body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.error || "Analysis failed");
+        }
+
+        if (user && data.user_objects_scanned !== null && data.user_objects_scanned !== undefined) {
+            user.objects_scanned = data.user_objects_scanned;
+            localStorage.setItem("loopcycleUser", JSON.stringify(user));
+        }
+
+        renderEcoLensResult(data.scan);
+    } catch (err) {
+        if (resultBox) {
+            resultBox.innerHTML = `<p style="color: #b91c1c; font-size: 14px;">Could not analyze image: ${escapeHtml(err.message)}</p>`;
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Analyze with EcoLens →";
+        }
+    }
+}
+
+function renderEcoLensResult(scan) {
+    const resultBox = document.getElementById("ecolensResultBox");
+    if (!resultBox || !scan) return;
+
+    const ideas = Array.isArray(scan.diy_ideas) ? scan.diy_ideas : [];
+    const ba = scan.before_after_concept || {};
+
+    resultBox.style.display = "block";
+    resultBox.innerHTML = `
+        <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <div>
+                    <h3 style="margin: 0; color: var(--primary); font-size: 18px;">${escapeHtml(scan.object_name)}</h3>
+                    <p style="margin: 2px 0 0; color: var(--text-muted); font-size: 13px;">Material: <strong>${escapeHtml(scan.material_type)}</strong></p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                <div style="background: var(--bg); padding: 12px; border-radius: 12px;">
+                    <div style="font-size: 12px; color: var(--text-muted);">Recycling Potential</div>
+                    <div style="font-size: 22px; font-weight: 700; color: var(--accent);">${Number(scan.recycling_potential)}%</div>
+                </div>
+                <div style="background: var(--bg); padding: 12px; border-radius: 12px;">
+                    <div style="font-size: 12px; color: var(--text-muted);">DIY / Reuse Potential</div>
+                    <div style="font-size: 22px; font-weight: 700; color: var(--primary);">${Number(scan.diy_potential)}%</div>
+                </div>
+            </div>
+
+            <div style="background: var(--bg); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">♻️ Proper Disposal Guidance</div>
+                <p style="margin: 0; font-size: 13.5px; color: var(--text);">${escapeHtml(scan.disposal_guidance)}</p>
+            </div>
+
+            <div style="background: var(--bg); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">🛠️ Student-Friendly DIY Ideas</div>
+                <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--text);">
+                    ${ideas.map(idea => `<li style="margin-bottom: 4px;">${escapeHtml(idea)}</li>`).join("")}
+                </ul>
+            </div>
+
+            <div style="border: 1px solid var(--accent); background: var(--accent-light); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">✨ Before / After Reuse Concept</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
+                    <div style="background: white; padding: 10px; border-radius: 10px;">
+                        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">BEFORE</div>
+                        <div style="font-weight: 700; font-size: 14px; color: var(--text);">${escapeHtml(ba.before_label || scan.object_name)}</div>
+                        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">${escapeHtml(ba.before_summary || "")}</p>
+                    </div>
+                    <div style="background: white; padding: 10px; border-radius: 10px;">
+                        <div style="font-size: 11px; font-weight: 700; color: var(--accent);">AFTER (${escapeHtml(ba.reuse_tag || "Upcycled")})</div>
+                        <div style="font-weight: 700; font-size: 14px; color: var(--primary);">${escapeHtml(ba.after_label || "Upcycled Item")}</div>
+                        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">${escapeHtml(ba.after_summary || "")}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" onclick="openListing()" style="padding: 10px 16px; border-radius: 12px; border: none; background: var(--accent); color: white; font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                    List on Circular Exchange
+                </button>
+            </div>
+        </div>
+    `;
+}

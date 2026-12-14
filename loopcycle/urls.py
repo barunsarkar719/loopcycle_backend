@@ -11,6 +11,7 @@ urlpatterns = [
     path('api/', include('users.urls')),
     path('api/', include('listings.urls')),
     path('api/', include('messaging.urls')),
+    path('api/', include('ecolens.urls')),
 
     # Load your frontend directly at http://127.0.0.1:8000/
     path('', TemplateView.as_view(template_name='index.html'), name='home'),

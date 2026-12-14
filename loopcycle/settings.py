@@ -6,6 +6,9 @@ Production-ready configuration for Render + Local Dev.
 from pathlib import Path
 import os
 import dj_database_url
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -36,6 +39,7 @@ INSTALLED_APPS = [
     'users',
     'listings',
     'messaging',
+    'ecolens',
 ]
 
 MIDDLEWARE = [
@@ -111,5 +115,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
-# Development fallback secrets
+# Development fallback secrets & AI keys
 RECAPTCHA_SECRET_KEY = os.environ.get('RECAPTCHA_SECRET_KEY', 'dummy_recaptcha_key')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
