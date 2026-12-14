@@ -991,24 +991,193 @@
             font-size: 13.5px;
             color: var(--text-muted);
         }
+
+        /* =========================================================
+           LOOPCYCLE 2.0 — 2027 FUTURISTIC DESKTOP + MOBILE APP UI
+           ========================================================= */
+
+        body {
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(20, 153, 114, 0.09), transparent 34%),
+                radial-gradient(circle at 88% 22%, rgba(27, 67, 50, 0.08), transparent 36%);
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .lc2-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #0F6E56;
+            background: rgba(20, 153, 114, 0.12);
+            border: 1px solid rgba(20, 153, 114, 0.25);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .lc2-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #149972;
+            box-shadow: 0 0 0 0 rgba(20, 153, 114, 0.7);
+            animation: lc2Pulse 1.8s infinite;
+        }
+
+        @keyframes lc2Pulse {
+            0% { box-shadow: 0 0 0 0 rgba(20, 153, 114, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(20, 153, 114, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(20, 153, 114, 0); }
+        }
+
+        .lc2-scan-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lc2-scan-laser {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #149972, #7ef2c4, #149972, transparent);
+            box-shadow: 0 0 14px #149972;
+            top: 0;
+            display: none;
+            z-index: 10;
+            animation: lc2Laser 1.2s ease-in-out infinite;
+        }
+
+        .lc2-scan-shell.scanning .lc2-scan-laser {
+            display: block;
+        }
+
+        @keyframes lc2Laser {
+            0% { top: 6%; opacity: 0.3; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 6%; opacity: 0.3; }
+        }
+
+        .lc2-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #17170F;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-left: 4px solid #149972;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+            transition: 0.25s;
+        }
+
+        .lc2-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .lc2-tour-highlight {
+            outline: 3px solid #149972 !important;
+            outline-offset: 6px;
+            border-radius: 22px;
+            transition: outline 0.3s;
+        }
+
+        /* MOBILE APP INTERFACE (< 899px) */
+        @media (max-width: 899px) {
+            nav {
+                padding: 12px 16px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .nav-list-btn {
+                display: none;
+            }
+            .logo {
+                font-size: 20px;
+            }
+            .lc2-live-pill {
+                display: none;
+            }
+            .section {
+                padding: 24px 16px !important;
+            }
+            #impact {
+                margin: 14px 14px !important;
+                padding: 28px 16px !important;
+                border-radius: 22px !important;
+            }
+            .categories {
+                display: flex !important;
+                overflow-x: auto;
+                gap: 12px !important;
+                padding-bottom: 8px;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+            }
+            .categories .category {
+                min-width: 155px;
+                flex: 0 0 auto;
+                scroll-snap-align: start;
+            }
+            .modal-overlay {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            .modal-box,
+            .listing-modal-content {
+                border-radius: 24px 24px 0 0 !important;
+                max-height: 88vh;
+                overflow-y: auto;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .lc2-toast {
+                bottom: 78px;
+                left: 16px;
+                right: 16px;
+                text-align: center;
+            }
+            footer {
+                flex-direction: column;
+                gap: 8px;
+                padding: 24px 16px 86px;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
 
 <!-- NAVBAR (Smooth scroll tabs + Prominent List an Item Button) -->
 <nav>
-    <a href="#" class="logo">Loop<span>Cycle</span> <span style="font-size:11px;font-weight:700;background:var(--accent-light);color:var(--primary);padding:3px 8px;border-radius:999px;vertical-align:middle;">2.0</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <a href="#" class="logo">Loop<span>Cycle</span> <span style="font-size:11px;font-weight:700;background:var(--accent-light);color:var(--primary);padding:3px 8px;border-radius:999px;vertical-align:middle;">2.0</span></a>
+        <span class="lc2-live-pill"><span class="lc2-live-dot"></span> Live DB</span>
+    </div>
     <div class="nav-links">
-        <a href="#whyWeExist">Why LoopCycle</a>
-        <a href="#ecolens">EcoLens</a>
+        <a href="#whyWeExist">Mission</a>
+        <a href="#ecolens">EcoLens AI</a>
         <a href="#explore">Circular Exchange</a>
         <a href="#impact">Impact Dashboard</a>
-        <a href="#donate">Donate</a>
+        <a href="#disposalCenters">Drop-Off</a>
     </div>
     <div class="nav-buttons">
-        <button type="button" onclick="openOnboarding(0)" style="background:transparent;border:1px solid var(--accent);color:var(--primary);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">🎓 Tutorial</button>
-        <!-- Prominent List an Item Navbar Button -->
-        <button class="nav-list-btn" type="button" onclick="openListing()">+ List an Item</button>
+        <button type="button" onclick="openOnboarding(0, true)" style="background:transparent;border:1px solid var(--accent);color:var(--primary);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">🎓 Live Demo</button>
+        <button class="nav-list-btn" type="button" onclick="openListing()">+ List Item</button>
         <a href="javascript:void(0)" class="login" onclick="openAuth('login')">Log in</a>
         <button class="signup" type="button" onclick="openAuth('signup')">Sign up</button>
         <button id="accountNav" class="signup" type="button" style="display:none" onclick="openProfile()">Profile</button>
@@ -1054,26 +1223,41 @@
 <!-- SEARCH SECTION -->
 <!-- ECOLENS AI SCANNER SECTION -->
 <section class="section" id="ecolens" style="padding: 28px 6% 18px;">
-    <div style="max-width: 780px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.04);">
+    <div id="ecolensCardShell" class="lc2-scan-shell" style="max-width: 820px; margin: 0 auto; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 22px; padding: 24px; box-shadow: 0 12px 32px rgba(27,67,50,0.06);">
+        <div class="lc2-scan-laser"></div>
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
             <div>
-                <span style="display: inline-block; background: var(--accent-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;">ECOLENS AI</span>
+                <span style="display: inline-block; background: var(--accent-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;">ECOLENS AI • VISION 2027</span>
                 <h2 style="font-size: 22px; color: var(--primary); margin: 0;">Scan an Object for Reuse &amp; Recycling</h2>
             </div>
         </div>
         <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
-            Snap or upload a photo of any item to see its material, Recycling &amp; DIY Potential, disposal steps, and a Before/After reuse concept.
+            Use your live camera, upload a photo, or type any object to see its Material Type, Recycling &amp; DIY Potential (%), reuse ideas, and an interactive Before/After DIY visualization.
         </p>
 
         <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
-            <label for="ecolensImageInput" style="flex: 1; min-width: 200px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-light); color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer;">
-                📷 Snap / Upload Photo
+            <label for="ecolensImageInput" style="flex: 1; min-width: 170px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-light); color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                📁 Upload Photo
             </label>
             <input type="file" id="ecolensImageInput" accept="image/*" capture="environment" style="display: none;" onchange="previewEcoLensPhoto(event)">
-            <input type="text" id="ecolensHintInput" placeholder="Or type an object (e.g. bottle, book, earbuds, jar, can)..." onkeydown="if(event.key==='Enter') analyzeWithEcoLens()" style="flex: 1.3; min-width: 220px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); font-size: 14px; outline: none;">
-            <button type="button" id="ecolensAnalyzeBtn" onclick="analyzeWithEcoLens()" style="padding: 12px 22px; border-radius: 14px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">
-                Analyze with EcoLens →
+            <button type="button" id="ecolensCamBtn" onclick="toggleEcoLensCamera()" style="padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent); background: #fff; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                📷 Live Camera
             </button>
+            <input type="text" id="ecolensHintInput" placeholder="Or type an object (bottle, book, earbuds, jar, can)..." onkeydown="if(event.key==='Enter') analyzeWithEcoLens()" style="flex: 1.4; min-width: 200px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); font-size: 14px; outline: none;">
+            <button type="button" id="ecolensAnalyzeBtn" onclick="analyzeWithEcoLens()" style="padding: 12px 20px; border-radius: 14px; border: none; background: var(--primary); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">
+                Analyze →
+            </button>
+        </div>
+
+        <div id="ecolensCameraBox" style="display: none; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #111613;">
+            <video id="ecolensVideo" autoplay playsinline muted style="width: 100%; max-height: 220px; object-fit: cover; display: block;"></video>
+            <div style="padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; background: #18201c;">
+                <span style="font-size: 12px; color: #cbd5d0;">Point camera at object</span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" onclick="captureEcoLensCamera()" style="padding: 7px 14px; border-radius: 10px; border: none; background: var(--accent); color: white; font-size: 12px; font-weight: 700; cursor: pointer;">Capture &amp; Scan</button>
+                    <button type="button" onclick="stopEcoLensCamera()" style="padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: white; font-size: 12px; cursor: pointer;">Close</button>
+                </div>
+            </div>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center;">
@@ -1120,33 +1304,38 @@
     </div>
 </section>
 
-<!-- 2. CATEGORIES & LIVE MARKETPLACE -->
+<!-- 2. CATEGORIES & LIVE CIRCULAR EXCHANGE -->
 <section class="section" id="explore">
     <div class="section-heading">
-        <h2>Live Circular Marketplace</h2>
-        <p>Give useful goods a second loop instead of buying new.</p>
+        <h2>Zero-Money Circular Exchange</h2>
+        <p>Trade Books, Earbuds, Study Materials, Accessories &amp; Reusable Items peer-to-peer — zero money involved.</p>
     </div>
 
     <div class="categories">
-        <div class="category" onclick="category('Books')">
+        <div class="category active" onclick="category('All')">
+            <div class="category-icon">🌐</div>
+            <h3>All Items</h3>
+            <p>Browse every active loop.</p>
+        </div>
+        <div class="category" onclick="category('books')">
             <div class="category-icon">📚</div>
             <h3>Books</h3>
-            <p>Read. Barter. Repeat.</p>
+            <p>Textbooks &amp; study guides.</p>
         </div>
-        <div class="category" onclick="category('Electronics')">
-            <div class="category-icon">💻</div>
-            <h3>Electronics</h3>
-            <p>Tech deserves another life.</p>
+        <div class="category" onclick="category('electronics_accessories')">
+            <div class="category-icon">🎧</div>
+            <h3>Earbuds &amp; Tech</h3>
+            <p>Earbuds, cables &amp; accessories.</p>
         </div>
-        <div class="category" onclick="category('Furniture')">
-            <div class="category-icon">🪑</div>
-            <h3>Furniture</h3>
-            <p>Zero furniture waste.</p>
+        <div class="category" onclick="category('stationery')">
+            <div class="category-icon">📝</div>
+            <h3>Study Materials</h3>
+            <p>Calculators, kits &amp; notes.</p>
         </div>
-        <div class="category" onclick="handleVehicleCategoryClick()">
-            <div class="category-icon">🚲</div>
-            <h3>Vehicles</h3>
-            <p style="color: #0F6E56; font-weight: 600;">Campus & Govt RVSF ↗</p>
+        <div class="category" onclick="category('household')">
+            <div class="category-icon">♻️</div>
+            <h3>Reusable Items</h3>
+            <p>Flasks, lamps &amp; room gear.</p>
         </div>
     </div>
 
@@ -1290,117 +1479,88 @@
 <!-- 6. TRUST LAYER -->
 <section class="section" id="trust">
     <div class="section-heading">
-        <h2>Built on Trust, Not Just Transactions</h2>
-        <p>Because second-hand shouldn't mean second-class.</p>
+        <h2>Built on Circular Trust, Zero Money</h2>
+        <p>Safe peer-to-peer bartering with real database reputation.</p>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
         <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
-            <div style="font-size: 32px; margin-bottom: 10px;">🛡️</div>
-            <h4>Held Escrow Security</h4>
-            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Funds are held securely by LoopCycle. The seller only receives money when the buyer confirms delivery.</p>
+            <div style="font-size: 32px; margin-bottom: 10px;">💚</div>
+            <h4>100% Zero-Money Barter</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">No cash, no fees, no payment gateways. Exchange useful goods directly with students and neighbors.</p>
         </div>
         <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
             <div style="font-size: 32px; margin-bottom: 10px;">⭐</div>
-            <h4>Algorithmic Trust Scores</h4>
-            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Every successful, dispute-free transaction increases user reputation by +10 points directly in our database.</p>
+            <h4>Live Trust Scores (+10)</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Every completed barter exchange awards +10 Trust Score directly in our database (+5 for completed DIYs).</p>
         </div>
         <div style="background: white; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border);">
-            <div style="font-size: 32px; margin-bottom: 10px;">🤝</div>
-            <h4>Dispute Freezing</h4>
-            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Received a broken item? Click dispute to instantly freeze payout and open an investigation ticket.</p>
+            <div style="font-size: 32px; margin-bottom: 10px;">💬</div>
+            <h4>1-to-1 Safe Listing Chat</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Coordinate campus or public drop-off meetups directly inside each listing without sharing private contacts.</p>
         </div>
     </div>
 </section>
 
 <!-- =========================================================
-     LISTING MODAL (EXACT MATCH TO IMAGE 2 + RESTRICTED BARTER)
+     ZERO-MONEY BARTER LISTING MODAL (LOOPCYCLE 2.0)
      ========================================================= -->
 <div id="listingModal" class="modal-overlay">
   <div class="listing-modal-content">
     <button class="modal-close" type="button" onclick="closeListing()">×</button>
     
     <div class="listing-modal-header">
-      <h2>List an item</h2>
-      <p>Add your item so other LoopCycle members can find it.</p>
+      <h2>List for Circular Exchange</h2>
+      <p>Zero money involved — share what you have and what you're looking for.</p>
     </div>
 
     <form id="listingForm" onsubmit="saveListing(event)">
-      <!-- Item Name -->
       <div class="modal-form-group">
-        <label>Item name</label>
-        <input id="itemTitle" type="text" placeholder="e.g. Engineering Books" required>
+        <label>Item Name</label>
+        <input id="itemTitle" type="text" placeholder="e.g. Engineering Mathematics Book / USB-C Earbuds" required>
       </div>
 
-      <!-- Category -->
-      <div class="modal-form-group">
-        <label>Category</label>
-        <select id="itemCategory" onchange="handleCategoryChangeForBarter(this.value)" required>
-          <option value="">Choose category</option>
-          <option value="books">📚 Books</option>
-          <option value="electronics">💻 Electronics</option>
-          <option value="furniture">🪑 Furniture</option>
-          <option value="vehicles">🚲 Vehicles</option>
-        </select>
-      </div>
-
-      <!-- What do you want to do (Pill Buttons: Buy, Rent, Barter) -->
-      <div class="modal-form-group">
-        <label>What do you want to do with this item?</label>
-        <div class="listing-type-group">
-          <div class="type-pill-btn active" id="btnTypeBuy" onclick="selectListingType('sell')">
-            🛒 Buy / Sell
-          </div>
-          <div class="type-pill-btn" id="btnTypeRent" onclick="selectListingType('rent')">
-            🏠 Rent
-          </div>
-          <div class="type-pill-btn" id="btnTypeBarter" onclick="selectListingType('barter')">
-            🤝 Barter
-          </div>
-        </div>
-        <p id="barterNotice" style="font-size: 11px; color: #0F6E56; margin-top: 6px;">
-          * Note: Barter is strictly reserved for Books/Textbooks.
-        </p>
-      </div>
-
-      <!-- Condition & Price Grid -->
-      <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="modal-form-group">
-          <label>Condition</label>
-          <select id="itemCondition" required>
-            <option value="working">Like new</option>
-            <option value="working" selected>Good</option>
-            <option value="working">Fair</option>
-            <option value="broken">Used / Broken (E-Waste)</option>
+          <label>Category</label>
+          <select id="itemCategory" required>
+            <option value="">Choose category</option>
+            <option value="books">📚 Books / Textbooks</option>
+            <option value="electronics_accessories">🎧 Earbuds &amp; Accessories</option>
+            <option value="stationery">📝 Study Materials</option>
+            <option value="household">♻️ Reusable Items</option>
+            <option value="other">✨ Other</option>
           </select>
         </div>
         <div class="modal-form-group">
-          <label>Price (₹)</label>
-          <input id="itemPrice" type="number" min="0" placeholder="350">
+          <label>Condition</label>
+          <select id="itemCondition" required>
+            <option value="like_new">Like New</option>
+            <option value="good" selected>Good</option>
+            <option value="fair">Fair</option>
+            <option value="needs_minor_repair">Needs Minor Repair</option>
+          </select>
         </div>
       </div>
 
-      <!-- Photo Picker (Matches Image 2) -->
       <div class="modal-form-group">
-        <label>Photo</label>
+        <label>Looking For (Zero-Money Swap)</label>
+        <input id="itemLookingFor" type="text" placeholder="e.g. Python Notes, Steel Flask, or Open to offers">
+      </div>
+
+      <div class="modal-form-group">
+        <label>Photo (Optional)</label>
         <input id="itemPhoto" type="file" accept="image/*" onchange="previewListingPhoto(event)" style="font-size: 12px;">
         <div class="photo-drop-box" id="photoPreview">
           Choose a photo of your item
         </div>
       </div>
 
-      <!-- Details (Previous owners / story) -->
-      <div class="modal-form-group">
-        <label>Details & Loop History</label>
-        <input id="itemDetails" type="text" placeholder="e.g. 2nd owner, all pages intact, semester 1 passed">
-      </div>
-
-      <!-- Description -->
       <div class="modal-form-group">
         <label>Description</label>
-        <textarea id="itemDescription" rows="3" placeholder="Tell buyers about the item, condition, age, accessories, etc." required></textarea>
+        <textarea id="itemDescription" rows="3" placeholder="Share condition, usage, and campus/meetup preference." required></textarea>
       </div>
 
-      <button class="publish-btn" type="submit">Publish item →</button>
+      <button class="publish-btn" type="submit">Publish Zero-Money Listing →</button>
     </form>
   </div>
 </div>
@@ -1411,7 +1571,8 @@
     <button class="modal-close" onclick="closeAuth()">×</button>
     <div id="loginFormBox">
       <h2>Welcome Back</h2>
-      <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 14px;">Log in to access your LoopCycle account.</p>
+      <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 12px;">Log in to list items, propose barters, and earn Trust Score.</p>
+      <button type="button" onclick="demoLogin()" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-light);color:var(--primary);font-weight:700;font-size:13.5px;cursor:pointer;margin-bottom:14px;">⚡ 1-Click Instant Demo Login</button>
       <form onsubmit="loginUser(event)">
         <div class="modal-form-group"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" required></div>
         <div class="modal-form-group"><label>Password</label><input id="loginPassword" type="password" placeholder="••••••••" required></div>
@@ -1421,9 +1582,9 @@
     </div>
     
     <div id="signupFormBox" style="display:none">
-      <h2>Join LoopCycle</h2>
+      <h2>Join LoopCycle 2.0</h2>
       <div style="background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 14px;">
-        <span>🛡️</span> Protected by Google reCAPTCHA v3 & Device Fingerprinting
+        <span>🛡️</span> Verified Circular Member Account
       </div>
       <form onsubmit="signupUser(event)">
         <div class="modal-form-group"><label>Full Name</label><input id="signupName" type="text" placeholder="Your name" required></div>
@@ -1436,7 +1597,7 @@
   </div>
 </div>
 
-<!-- ACTION & ESCROW DETAILS MODAL -->
+<!-- ACTION & BARTER DETAILS MODAL -->
 <div id="actionModal" class="modal-overlay">
   <div class="modal-box action-modal-content">
     <button class="modal-close" type="button" onclick="closeActionModal()">×</button>
@@ -1444,28 +1605,31 @@
   </div>
 </div>
 
-<!-- PROFILE MODAL (RESTORED LIST BUTTON + LOOP HISTORY) -->
+<!-- PROFILE MODAL -->
 <div id="profileModal" class="modal-overlay">
-  <div class="modal-box">
+  <div class="modal-box" style="max-height:86vh;overflow-y:auto;">
     <button class="modal-close" onclick="closeProfile()">×</button>
     <div class="profile-top">
       <div class="profile-avatar" id="profileAvatar">U</div>
       <div><h3 id="profileName">Loop Member</h3><div id="profileEmail" style="font-size: 13.5px; color: var(--text-muted);"></div></div>
     </div>
-    <h2>My Profile</h2>
+    <h2>My Circular Profile</h2>
     <div class="profile-stats">
       <div class="profile-stat"><strong id="profileItemCount">0</strong><span>Listed</span></div>
       <div class="profile-stat"><strong id="profileTrustScore">0</strong><span>Trust Score</span></div>
-      <div class="profile-stat"><strong style="color: var(--accent);">Verified</strong><span>Status</span></div>
+      <div class="profile-stat"><strong id="profileScannedCount">0</strong><span>Scanned</span></div>
     </div>
-    <div style="margin: 18px 0;">
-      <h3 style="font-size: 15px; margin-bottom: 10px;">My Circular Loop Journey & Listed Items</h3>
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 15px; margin-bottom: 8px;">My Listed Items</h3>
       <div id="profileListings"></div>
     </div>
-    <!-- Profile Action Buttons -->
-    <div style="display: flex; gap: 10px; margin: 15px 0 10px;">
-      <button class="primary-btn" style="flex: 1; background: #0F6E56;" onclick="closeProfile(); openListing();">+ List an Item</button>
-      <button class="secondary-btn" style="flex: 1;" onclick="closeProfile(); explore();">Explore Market</button>
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 15px; margin-bottom: 8px;">Incoming &amp; Outgoing Barter Offers</h3>
+      <div id="profileOffersContainer"></div>
+    </div>
+    <div style="display: flex; gap: 10px; margin: 15px 0 10px; flex-wrap: wrap;">
+      <button class="primary-btn" style="flex: 1; background: #0F6E56;" onclick="closeProfile(); openListing();">+ List Item</button>
+      <button class="secondary-btn" style="flex: 1;" onclick="closeProfile(); openOnboarding(0, true);">🎓 Replay Demo</button>
     </div>
     <button class="logout-btn" onclick="logoutUser()">Log out</button>
   </div>
@@ -1477,819 +1641,7 @@
     <div><a href="#whyWeExist" style="color: var(--text-muted); text-decoration:none;">Back to Top ↑</a></div>
 </footer>
 
-<!-- COMPLETE, TESTED, ZERO-DEPENDENCY JAVASCRIPT ENGINE -->
-<script>
-  // Automatic dynamic API URL: works seamlessly locally and on Render!
-  const API_BASE_URL = window.location.origin + "/api";
-
-  const CATEGORY_ICONS = {
-    Books: "📚", Electronics: "💻", Furniture: "🪑", Vehicles: "🚲"
-  };
-
-  let selectedCategory = "All";
-  let cachedListings = [];
-  let selectedTransactionType = "sell";
-
-  // Built-in Demo Items (Ensures marketplace is NEVER empty during presentations!)
-  const fallbackListings = [
-    {
-      id: "demo-item-1",
-      title: "Engineering Mathematics (Vol 1 & 2)",
-      description: "Semester 1 textbooks in great condition. No missing pages. Willing to barter for Data Structures.",
-      category: "books",
-      transaction_type: "barter",
-      condition: "working",
-      price: null,
-      photo_urls: [],
-      seller_details: { name: "Rohan Sharma", trust_score: 15 }
-    },
-    {
-      id: "demo-item-2",
-      title: "Lenovo ThinkPad T480 (Motherboard issue)",
-      description: "Screen and RAM intact, motherboard dead. Ideal for spare parts or authorized e-waste recycling.",
-      category: "electronics",
-      transaction_type: "sell",
-      condition: "broken",
-      price: "3200.00",
-      photo_urls: [],
-      seller_details: { name: "Ananya Sen", trust_score: 30 }
-    },
-    {
-      id: "demo-item-3",
-      title: "Ergonomic Study Table & Chair",
-      description: "Sturdy wooden desk with adjustable mesh chair. Moving out of hostel room.",
-      category: "furniture",
-      transaction_type: "sell",
-      condition: "working",
-      price: "1800.00",
-      photo_urls: [],
-      seller_details: { name: "Vikram Rao", trust_score: 50 }
-    },
-    {
-      id: "demo-item-4",
-      title: "Hercules 21-Speed Mountain Bicycle",
-      description: "Campus cycle in smooth riding condition. Available for monthly rental.",
-      category: "vehicles",
-      transaction_type: "rent",
-      condition: "working",
-      price: "250.00",
-      photo_urls: [],
-      seller_details: { name: "Priya Patel", trust_score: 25 }
-    }
-  ];
-
-  // =========================================================
-  // 1. WHY WE EXIST INTERACTIVE ACCORDION (SLIDER WITH 6 IMAGES)
-  // =========================================================
-  const impactOptions = [
-    {
-      tag: "SDG 1",
-      title: "No Poverty",
-      description: "Affordable textbook barter & reuse keeps education essentials within reach for every student.",
-      icon: "🤝",
-      local: "/static/img1.jpg",
-      web: "https://images.unsplash.com/photo-1532375810709-75b1da00537c?auto=format&fit=crop&w=1200&q=85"
-    },
-    {
-      tag: "SDG 11",
-      title: "Sustainable Cities",
-      description: "Keeping goods circulating inside college campuses and cities instead of dumping them in landfills.",
-      icon: "🏙️",
-      local: "/static/img2.jpg",
-      web: "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=85"
-    },
-    {
-      tag: "SDG 12",
-      title: "Responsible Consumption",
-      description: "Buying less new, reusing more — the core circular loop this platform runs on.",
-      icon: "♻️",
-      local: "/static/img3.jpg",
-      web: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1200&q=85"
-    },
-    {
-      tag: "TARGET 12.5",
-      title: "Reduce Waste Substantially",
-      description: "The specific UN target LoopCycle directly moves the needle on through held-escrow reuse.",
-      icon: "📉",
-      local: "/static/img4.jpg",
-      web: "https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=1200&q=85"
-    },
-    {
-      tag: "SDG 13",
-      title: "Climate Action",
-      description: "Every repurposed device or furniture item eliminates the carbon footprint of manufacturing new ones.",
-      icon: "🌱",
-      local: "/static/img5.jpg",
-      web: "https://images.unsplash.com/photo-1517854825319-ff41d3482b80?auto=format&fit=crop&w=1200&q=85"
-    },
-    {
-      tag: "THE REALITY",
-      title: "India's Waste Crisis",
-      description: "1.75M tonnes generated yearly — LoopCycle routes broken items directly to CPCB recyclers.",
-      icon: "⚠️",
-      local: "/static/img6.jpg",
-      web: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=85"
-    }
-  ];
-
-  let currentImpactIndex = 2; // Default active on SDG 12
-
-  function renderImpactAccordion() {
-    const container = document.getElementById('optionsContainer');
-    if (!container) return;
-    container.innerHTML = '';
-
-    impactOptions.forEach((opt, index) => {
-      const el = document.createElement('div');
-      el.className = 'option' + (index === currentImpactIndex ? ' active' : '');
-      
-      el.style.backgroundImage = `url('${opt.web}')`;
-
-      const testImg = new Image();
-      testImg.src = opt.local;
-      testImg.onload = () => { el.style.backgroundImage = `url('${opt.local}')`; };
-
-      el.innerHTML = `
-        <div class="wash"></div>
-        <div class="darken"></div>
-        <span class="center-icon">${opt.icon}</span>
-        <button class="zoom-badge" type="button" onclick="openLightbox(${index}, event)">
-          🔍 View HD
-        </button>
-        <div class="label">
-          <span class="tag">${opt.tag}</span>
-          <div class="main">${opt.title}</div>
-          <div class="sub">${opt.description}</div>
-        </div>
-      `;
-
-      el.addEventListener('click', (e) => {
-        if (e.target.closest('.zoom-badge')) return;
-        if (currentImpactIndex !== index) {
-          currentImpactIndex = index;
-          renderImpactAccordion();
-        }
-      });
-
-      container.appendChild(el);
-    });
-  }
-
-  // =========================================================
-  // LIGHTBOX LOGIC
-  // =========================================================
-  function openLightbox(index, event) {
-    if (event) event.stopPropagation();
-    const opt = impactOptions[index];
-    const lightbox = document.getElementById('imageLightbox');
-    const img = document.getElementById('lightboxImg');
-    const caption = document.getElementById('lightboxCaption');
-    
-    if (lightbox && img && caption) {
-      img.src = opt.local;
-      img.onerror = () => { img.src = opt.web; };
-      caption.innerHTML = `<strong>${opt.tag} — ${opt.title}</strong><br>${opt.description}`;
-      lightbox.classList.add('active');
-    }
-  }
-
-  function closeLightbox(event) {
-    if (event && event.target && event.target.id === 'lightboxImg') return;
-    const lightbox = document.getElementById('imageLightbox');
-    if (lightbox) lightbox.classList.remove('active');
-  }
-
-  // =========================================================
-  // VEHICLE CATEGORY -> GOVT RVSF PORTAL HOOK
-  // =========================================================
-  function handleVehicleCategoryClick() {
-    const userChoice = confirm(
-      "🚗 Vehicles on LoopCycle:\n\n" +
-      "• Click OK to visit the official Govt. of India Registered Vehicle Scrapping Facility (RVSF / VAHAN) Portal for end-of-life vehicle deregistration.\n\n" +
-      "• Click Cancel to browse campus cycles & two-wheelers for sale/rent on LoopCycle."
-    );
-
-    if (userChoice) {
-      window.open("https://vscrap.parivahan.gov.in/vehiclescrap/vahan/welcome.xhtml", "_blank", "noopener,noreferrer");
-    } else {
-      category('Vehicles');
-    }
-  }
-
-  // =========================================================
-  // BARTER RULE: ENFORCE BARTER FOR BOOKS ONLY
-  // =========================================================
-  function handleCategoryChangeForBarter(catValue) {
-    const barterBtn = document.getElementById("btnTypeBarter");
-    const notice = document.getElementById("barterNotice");
-
-    if (catValue === "books") {
-      barterBtn.classList.remove("disabled");
-      barterBtn.title = "Barter enabled for textbooks!";
-      if (notice) notice.textContent = "✅ Barter is available for Books & Study Materials!";
-      if (notice) notice.style.color = "#0F6E56";
-    } else {
-      if (selectedTransactionType === "barter") {
-        selectListingType("sell");
-      }
-      barterBtn.classList.add("disabled");
-      barterBtn.title = "Barter is strictly reserved for Books/Textbooks";
-      if (notice) notice.textContent = "⚠️ Barter is restricted to Books only. For other items, please choose Buy/Sell or Rent.";
-      if (notice) notice.style.color = "#C53030";
-    }
-  }
-
-  function selectListingType(type) {
-    const categoryVal = document.getElementById("itemCategory").value;
-
-    if (type === "barter" && categoryVal !== "books") {
-      alert("Notice: As per LoopCycle's SDG policy, Barter is strictly reserved for Books & Textbooks to ensure standardized, fair knowledge exchange.");
-      return;
-    }
-
-    selectedTransactionType = type;
-
-    document.getElementById("btnTypeBuy").classList.toggle("active", type === "sell");
-    document.getElementById("btnTypeRent").classList.toggle("active", type === "rent");
-    document.getElementById("btnTypeBarter").classList.toggle("active", type === "barter");
-
-    const priceInput = document.getElementById("itemPrice");
-    if (type === "barter") {
-      if (priceInput) {
-        priceInput.value = "";
-        priceInput.disabled = true;
-        priceInput.placeholder = "Free / Barter (No Cash)";
-      }
-    } else {
-      if (priceInput) {
-        priceInput.disabled = false;
-        priceInput.placeholder = type === "rent" ? "Rent per month (₹)" : "350";
-      }
-    }
-  }
-
-  // =========================================================
-  // AUTHENTICATION (Connects to live /api/auth/verify/)
-  // =========================================================
-  function getUser() {
-    try {
-      return JSON.parse(localStorage.getItem("loopcycleUser") || "null");
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function openAuth(type) {
-    const modal = document.getElementById("authModal");
-    if (!modal) return;
-    modal.classList.add("active");
-    switchAuth(type);
-  }
-
-  function switchAuth(type) {
-    const loginBox = document.getElementById("loginFormBox");
-    const signupBox = document.getElementById("signupFormBox");
-    if (loginBox) loginBox.style.display = type === "login" ? "block" : "none";
-    if (signupBox) signupBox.style.display = type === "signup" ? "block" : "none";
-  }
-
-  function closeAuth() {
-    const modal = document.getElementById("authModal");
-    if (modal) modal.classList.remove("active");
-  }
-
-  async function signupUser(event) {
-    event.preventDefault();
-    const name = document.getElementById("signupName").value.trim();
-    const email = document.getElementById("signupEmail").value.trim();
-    const password = document.getElementById("signupPassword").value;
-
-    if (!name || !email || !password) {
-      alert("Please fill in all fields.");
-      return;
-    }
-
-    try {
-      const pseudoUid = "usr_" + btoa(email).replace(/=/g, "").slice(0, 16);
-      const res = await fetch(`${API_BASE_URL}/auth/verify/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firebase_uid: pseudoUid,
-          email: email,
-          name: name,
-          device_fingerprint_id: "device_" + navigator.userAgent.replace(/[^a-zA-Z0-9]/g, "").slice(0, 20)
-        })
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem("loopcycleUser", JSON.stringify(data.user));
-        localStorage.setItem("loopcycleLoggedIn", "true");
-        updateNav();
-        closeAuth();
-        alert(`Account registered! Welcome to LoopCycle, ${data.user.name}.`);
-      } else {
-        alert(data.error || "Signup could not be completed.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Could not connect to Django server.");
-    }
-  }
-
-  async function loginUser(event) {
-    event.preventDefault();
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
-    if (!email || !password) {
-      alert("Please enter email and password.");
-      return;
-    }
-
-    try {
-      const pseudoUid = "usr_" + btoa(email).replace(/=/g, "").slice(0, 16);
-      const res = await fetch(`${API_BASE_URL}/auth/verify/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firebase_uid: pseudoUid,
-          email: email
-        })
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem("loopcycleUser", JSON.stringify(data.user));
-        localStorage.setItem("loopcycleLoggedIn", "true");
-        updateNav();
-        closeAuth();
-        alert(`Welcome back, ${data.user.name}!`);
-      } else {
-        alert(data.error || "Login failed.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Could not connect to server.");
-    }
-  }
-
-  function logoutUser() {
-    localStorage.removeItem("loopcycleLoggedIn");
-    localStorage.removeItem("loopcycleUser");
-    closeProfile();
-    updateNav();
-    alert("Logged out successfully.");
-  }
-
-  function updateNav() {
-    const loggedIn = localStorage.getItem("loopcycleLoggedIn") === "true";
-    const loginBtn = document.querySelector(".login");
-    const signupBtn = document.querySelector(".signup");
-    const accountNav = document.getElementById("accountNav");
-
-    if (loginBtn) loginBtn.style.display = loggedIn ? "none" : "";
-    if (signupBtn) signupBtn.style.display = loggedIn ? "none" : "";
-    if (accountNav) accountNav.style.display = loggedIn ? "inline-block" : "none";
-  }
-
-  // =========================================================
-  // MARKETPLACE LISTINGS
-  // =========================================================
-  async function fetchListingsFromBackend(categoryName = "All") {
-    try {
-      let url = `${API_BASE_URL}/listings/`;
-      if (categoryName !== "All") {
-        url += `?category=${categoryName.toLowerCase()}`;
-      }
-
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        cachedListings = (data && data.length > 0) ? data : fallbackListings;
-      } else {
-        cachedListings = fallbackListings;
-      }
-      renderListingsUI(categoryName);
-    } catch (err) {
-      console.error("Using demo listings:", err);
-      cachedListings = fallbackListings;
-      renderListingsUI(categoryName);
-    }
-  }
-
-  function renderListings(categoryName) {
-    selectedCategory = categoryName;
-    fetchListingsFromBackend(categoryName);
-  }
-
-  function renderListingsUI(categoryName) {
-    const grid = document.getElementById("listingGrid");
-    const title = document.getElementById("listingTitle");
-    const count = document.getElementById("listingCount");
-    if (!grid || !title || !count) return;
-
-    const filtered = (categoryName === "All")
-      ? cachedListings
-      : cachedListings.filter(item => item.category.toLowerCase() === categoryName.toLowerCase());
-
-    title.textContent = categoryName === "All" ? "All marketplace items" : `${categoryName} items`;
-    count.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
-
-    grid.innerHTML = filtered.map(makeListingCard).join("");
-  }
-
-  function makeListingCard(item) {
-    const catFormatted = item.category.charAt(0).toUpperCase() + item.category.slice(1);
-    const icon = CATEGORY_ICONS[catFormatted] || "♻️";
-    const photo = (item.photo_urls && item.photo_urls.length > 0)
-      ? `<img src="${item.photo_urls[0]}" alt="${escapeHtml(item.title)}" style="width:100%; height:100%; object-fit:cover;">`
-      : icon;
-
-    const priceText = item.price
-      ? `₹${item.price}`
-      : item.transaction_type === "rent"
-        ? "Rental"
-        : "Barter (Free Trade)";
-
-    const sellerName = item.seller_details ? item.seller_details.name : "Loop Member";
-    const trustScore = item.seller_details ? item.seller_details.trust_score : 0;
-
-    return `
-      <article class="listing-card">
-        <div class="listing-photo">${photo}</div>
-        <div class="listing-body">
-          <span class="listing-badge">${item.transaction_type.toUpperCase()}</span>
-          <h4 style="font-size: 16.5px; margin-bottom: 6px;">${escapeHtml(item.title)}</h4>
-          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px;">${escapeHtml(item.description)}</p>
-          <div class="listing-price">${priceText}</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin: 6px 0;">
-            <span>Condition: <strong>${escapeHtml(item.condition)}</strong></span> &middot; 
-            <span>by ${escapeHtml(sellerName)} (⭐ ${trustScore})</span>
-          </div>
-          <div>
-            <span class="loop-history-badge">🌱 Loop Journey: 2nd Owner</span>
-          </div>
-          <div class="listing-actions">
-            <button class="listing-action-btn" type="button" onclick="contactListing('${item.id}')">
-              ${item.transaction_type === "sell" ? "Buy via Escrow" : item.transaction_type === "rent" ? "Rent" : "Barter"}
-            </button>
-            <button class="listing-action-btn secondary" type="button" onclick="viewListing('${item.id}')">Details</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }
-
-  // =========================================================
-  // LISTING CREATION & ESCROW PURCHASE
-  // =========================================================
-  function openListing() {
-    const user = getUser();
-    if (!user) {
-      openAuth("login");
-      return;
-    }
-    const modal = document.getElementById("listingModal");
-    if (modal) modal.classList.add("active");
-  }
-
-  function closeListing() {
-    const modal = document.getElementById("listingModal");
-    if (modal) modal.classList.remove("active");
-  }
-
-  function previewListingPhoto(event) {
-    const file = event.target.files && event.target.files[0];
-    const preview = document.getElementById("photoPreview");
-    if (!preview) return;
-
-    if (!file) {
-      preview.innerHTML = "Choose a photo of your item";
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      preview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-height:100px; border-radius:8px;">`;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  async function saveListing(event) {
-    event.preventDefault();
-    const user = getUser();
-    if (!user) {
-      closeListing();
-      openAuth("login");
-      return;
-    }
-
-    const title = document.getElementById("itemTitle").value.trim();
-    const category = document.getElementById("itemCategory").value;
-    const conditionVal = document.getElementById("itemCondition").value;
-    const condition = (conditionVal === "broken") ? "broken" : "working";
-    const priceVal = document.getElementById("itemPrice").value.trim();
-    const details = document.getElementById("itemDetails").value.trim();
-    const description = document.getElementById("itemDescription").value.trim();
-
-    if (!category) {
-      alert("Please select a category.");
-      return;
-    }
-
-    if (selectedTransactionType === "barter" && category !== "books") {
-      alert("Barter is strictly reserved for Books only.");
-      return;
-    }
-
-    const fullDescription = details ? `${description} [Loop History: ${details}]` : description;
-
-    const payload = {
-      seller: user.id,
-      title: title,
-      description: fullDescription,
-      category: category,
-      transaction_type: selectedTransactionType,
-      condition: condition,
-      price: selectedTransactionType === "barter" ? null : (parseFloat(priceVal) || null),
-      photo_urls: []
-    };
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/listings/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        alert("Listing published successfully with verified Loop History!");
-        closeListing();
-        document.getElementById("listingForm").reset();
-        selectListingType("sell");
-        document.getElementById("photoPreview").innerHTML = "Choose a photo of your item";
-        fetchListingsFromBackend(selectedCategory);
-      } else {
-        const err = await res.json();
-        alert("Could not post: " + JSON.stringify(err));
-      }
-    } catch (e) {
-      alert("Could not connect to Django.");
-    }
-  }
-
-  function openActionModal() {
-    const m = document.getElementById("actionModal");
-    if (m) m.classList.add("active");
-  }
-
-  function closeActionModal() {
-    const m = document.getElementById("actionModal");
-    if (m) m.classList.remove("active");
-  }
-
-  function viewListing(id) {
-    const item = cachedListings.find(l => String(l.id) === String(id));
-    if (!item) return;
-
-    let ewasteHtml = "";
-    if (item.condition === "broken") {
-      ewasteHtml = `
-        <div style="background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; margin: 12px 0;">
-          ⚠️ <strong>SDG 12 Alert:</strong> Item is marked broken/spare. 
-          <br><a href="${API_BASE_URL}/e-waste-centers/?city=Bengaluru" target="_blank" style="color: #004085; font-weight:700;">
-            View Authorized CPCB E-Waste Centers →
-          </a>
-        </div>`;
-    }
-
-    document.getElementById("actionModalBody").innerHTML = `
-      <h3 style="margin-bottom: 6px;">${escapeHtml(item.title)}</h3>
-      <p style="color: var(--text-muted); font-size: 13.5px;">${escapeHtml(item.category)} &middot; ${escapeHtml(item.transaction_type.toUpperCase())}</p>
-      ${ewasteHtml}
-      <div style="background: #EBF7F0; padding: 10px 14px; border-radius: 8px; margin: 12px 0; border: 1px solid #D6EFE1;">
-        <strong style="color: #0F6E56; font-size: 13px;">🌱 Circular Loop Journey:</strong>
-        <p style="font-size: 12.5px; color: #2D3748; margin-top: 3px;">
-          Previous Owners: <strong>2nd Loop</strong> &middot; Handed down to extend usable product lifespan.
-        </p>
-      </div>
-      <p style="margin: 12px 0; font-size: 14.5px;">${escapeHtml(item.description)}</p>
-      <p style="font-size: 18px; font-weight: 700; color: var(--primary);">Price: ${item.price ? '₹' + item.price : 'Barter Trade'}</p>
-      <button class="primary-btn modal-full-btn" onclick="contactListing('${item.id}')">
-        ${item.transaction_type === 'sell' ? 'Buy via Escrow' : 'Proceed with Loop'}
-      </button>
-    `;
-    openActionModal();
-  }
-
-  function contactListing(id) {
-    const item = cachedListings.find(l => String(l.id) === String(id));
-    if (!item) return;
-
-    const user = getUser();
-    if (!user) {
-      closeActionModal();
-      openAuth("login");
-      return;
-    }
-
-    if (item.seller === user.id) {
-      alert("You cannot purchase your own item!");
-      return;
-    }
-
-    document.getElementById("actionModalBody").innerHTML = `
-      <div style="text-align: center; margin-bottom: 16px;">
-        <div style="font-size: 40px; margin-bottom: 6px;">🛡️</div>
-        <h3>LoopCycle Escrow Protection</h3>
-        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 6px;">
-          Funds will be <strong>held safely in escrow</strong>. The seller receives payout only after you physically confirm delivery.
-        </p>
-      </div>
-      <p><strong>Item:</strong> ${escapeHtml(item.title)}</p>
-      <p><strong>Amount:</strong> ${item.price ? '₹' + item.price : 'Barter Trade'}</p>
-      <button class="primary-btn modal-full-btn" onclick="confirmEscrowPurchase('${item.id}')">
-        Confirm & Hold Funds in Escrow →
-      </button>
-    `;
-    openActionModal();
-  }
-
-  async function confirmEscrowPurchase(listingId) {
-    const user = getUser();
-    const item = cachedListings.find(l => String(l.id) === String(listingId));
-    if (!user || !item) return;
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/transactions/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          listing_id: item.id,
-          buyer_id: user.id,
-          amount: item.price || 0.00
-        })
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        document.getElementById("actionModalBody").innerHTML = `
-          <div style="text-align: center;">
-            <div style="font-size: 40px;">✅</div>
-            <h3>Payment Held in Escrow!</h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin: 8px 0;">Order ID: <code>${data.transaction.id}</code></p>
-            <p style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 6px; font-size: 13.5px;">
-              Status: <strong>HELD IN ESCROW</strong>. Money is safe. Confirm receipt in your profile after handover to release funds & award +10 Trust Points.
-            </p>
-            <button class="primary-btn modal-full-btn" onclick="closeActionModal(); fetchListingsFromBackend();">Done</button>
-          </div>
-        `;
-      } else {
-        alert("Transaction failed: " + JSON.stringify(data));
-      }
-    } catch (e) {
-      alert("Could not process transaction.");
-    }
-  }
-
-  // =========================================================
-  // PROFILE WITH PRODUCT HISTORY
-  // =========================================================
-  function openProfile() {
-    const user = getUser();
-    if (!user) {
-      openAuth("login");
-      return;
-    }
-
-    const nameEl = document.getElementById("profileName");
-    if (nameEl) nameEl.textContent = user.name || "Loop Member";
-
-    const emailEl = document.getElementById("profileEmail");
-    if (emailEl) emailEl.textContent = user.email || "";
-
-    const avatarEl = document.getElementById("profileAvatar");
-    if (avatarEl) avatarEl.textContent = (user.name || "U").charAt(0).toUpperCase();
-
-    const trustEl = document.getElementById("profileTrustScore");
-    if (trustEl) trustEl.textContent = user.trust_score || 0;
-
-    const myItems = cachedListings.filter(l => l.seller === user.id);
-    const countEl = document.getElementById("profileItemCount");
-    if (countEl) countEl.textContent = myItems.length;
-
-    const listEl = document.getElementById("profileListings");
-    if (listEl) {
-      listEl.innerHTML = myItems.length ? myItems.map(l => `
-        <div style="padding: 12px; border-bottom: 1px solid var(--border);">
-          <div style="display: flex; justify-content: space-between; font-weight: 600;">
-            <span>${escapeHtml(l.title)}</span>
-            <span style="color: #0F6E56;">${l.price ? '₹' + l.price : 'Barter'}</span>
-          </div>
-          <div style="font-size: 12px; color: #718096; margin-top: 4px;">
-            🔄 Loop History: 2nd Loop (1 previous owner) &middot; ${escapeHtml(l.transaction_type.toUpperCase())}
-          </div>
-        </div>
-      `).join("") : `<div style="color: var(--text-muted); font-size: 13.5px; padding: 10px 0;">No items listed yet. Click "+ List an item" to start your first loop.</div>`;
-    }
-
-    const modal = document.getElementById("profileModal");
-    if (modal) modal.classList.add("active");
-  }
-
-  function closeProfile() {
-    const m = document.getElementById("profileModal");
-    if (m) m.classList.remove("active");
-  }
-
-  function category(name) {
-    selectedCategory = name;
-    fetchListingsFromBackend(name);
-
-    document.querySelectorAll(".category").forEach(card => {
-      card.classList.remove("active");
-      const heading = card.querySelector("h3");
-      if (heading && heading.textContent.trim() === name) {
-        card.classList.add("active");
-      }
-    });
-
-    const res = document.getElementById("listingResults");
-    if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function explore() {
-    selectedCategory = "All";
-    const s = document.getElementById("explore");
-    if (s) s.scrollIntoView({ behavior: "smooth" });
-    fetchListingsFromBackend("All");
-  }
-
-  function sellItem() {
-    openListing();
-  }
-
-  function searchItem() {
-    const input = document.getElementById("searchInput");
-    const val = input ? input.value.trim().toLowerCase() : "";
-    if (!val) {
-      alert("Please enter a keyword to search.");
-      return;
-    }
-
-    const matches = cachedListings.filter(l =>
-      l.title.toLowerCase().includes(val) ||
-      l.category.toLowerCase().includes(val) ||
-      l.description.toLowerCase().includes(val)
-    );
-
-    const grid = document.getElementById("listingGrid");
-    const title = document.getElementById("listingTitle");
-    const count = document.getElementById("listingCount");
-
-    if (!grid || !title || !count) return;
-
-    title.textContent = `Search results for "${escapeHtml(val)}"`;
-    count.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
-
-    grid.innerHTML = matches.length
-      ? matches.map(makeListingCard).join("")
-      : '<div style="grid-column: 1/-1; text-align: center; padding: 30px;">No matching items found.</div>';
-
-    const res = document.getElementById("listingResults");
-    if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function escapeHtml(val) {
-    return String(val || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  // Close modals on background click or ESC
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.id === "authModal") closeAuth();
-    if (e.target && e.target.id === "profileModal") closeProfile();
-    if (e.target && e.target.id === "actionModal") closeActionModal();
-    if (e.target && e.target.id === "listingModal") closeListing();
-  });
-
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") {
-      closeAuth(); closeProfile(); closeListing(); closeActionModal(); closeLightbox();
-    }
-  });
-
-  // Start up on page load
-  renderImpactAccordion();
-  updateNav();
-  fetchListingsFromBackend("All");
-</script>
-
-<!-- MOBILE-FIRST BOTTOM NAVIGATION -->
+<!-- MOBILE-FIRST APP BOTTOM NAVIGATION -->
 <style>
     .mobile-bottom-nav {
         display: none;
@@ -2297,12 +1649,15 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background: var(--surface);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
         border-top: 1px solid var(--border);
         z-index: 950;
-        padding: 6px 4px;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
         justify-content: space-around;
         align-items: center;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
     }
     .mobile-bottom-nav button {
         background: none;
@@ -2313,39 +1668,56 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 2px;
+        gap: 3px;
         cursor: pointer;
-        padding: 4px 8px;
+        padding: 5px 10px;
+        border-radius: 12px;
+        transition: 0.2s;
     }
+    .mobile-bottom-nav button.active,
     .mobile-bottom-nav button:hover {
         color: var(--primary);
+        background: var(--accent-light);
     }
-    @media (max-width: 768px) {
+    .mobile-bottom-nav .mob-post-btn {
+        background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+        color: #fff !important;
+        padding: 8px 14px;
+        border-radius: 999px;
+        box-shadow: 0 6px 16px rgba(20, 153, 114, 0.35);
+    }
+    @media (max-width: 899px) {
         .mobile-bottom-nav { display: flex; }
-        body { padding-bottom: 64px; }
+        body { padding-bottom: 76px; }
     }
 </style>
-<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
-    <button type="button" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})"><span>🔍</span>Explore</button>
-    <button type="button" onclick="document.getElementById('ecolens').scrollIntoView({behavior:'smooth'})"><span>📷</span>EcoLens</button>
-    <button type="button" onclick="openListing()"><span>➕</span>Post</button>
-    <button type="button" onclick="openProfile()"><span>💬</span>Messages</button>
+
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile App Navigation">
+    <button type="button" class="active" onclick="mobileNavTo('whyWeExist', this)"><span>🏠</span>Home</button>
+    <button type="button" onclick="mobileNavTo('ecolens', this)"><span>📷</span>EcoLens</button>
+    <button type="button" class="mob-post-btn" onclick="openListing()"><span>➕</span>Post</button>
+    <button type="button" onclick="mobileNavTo('explore', this)"><span>🔄</span>Exchange</button>
     <button type="button" onclick="openProfile()"><span>👤</span>Profile</button>
 </nav>
 
-<!-- 3-STEP ONBOARDING MODAL -->
-<div id="onboardingModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1200;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:var(--surface);max-width:420px;width:100%;border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+<!-- INTERACTIVE LIVE GUIDED DEMO & ONBOARDING MODAL (WITH SKIP) -->
+<div id="onboardingModal" style="display:none;position:fixed;inset:0;background:rgba(15,24,19,0.52);backdrop-filter:blur(4px);z-index:2200;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--surface);max-width:450px;width:100%;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.28);border:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <span id="onboardingStepBadge" style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:4px 10px;border-radius:999px;">Step 1 of 3</span>
-            <button type="button" onclick="completeOnboarding()" style="background:none;border:none;font-size:13px;color:var(--text-muted);cursor:pointer;">Skip</button>
+            <span id="onboardingStepBadge" style="font-size:12px;font-weight:700;color:var(--primary);background:var(--accent-light);padding:4px 12px;border-radius:999px;">Step 1 of 4 • Live Tour</span>
+            <button type="button" onclick="completeOnboarding()" style="background:rgba(23,23,15,0.06);border:none;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--text-muted);cursor:pointer;">Skip Demo ✕</button>
         </div>
         <div id="onboardingSlideBody"></div>
+        <div id="onboardingLiveActionWrap" style="margin-top:12px;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;">
-            <button type="button" id="onboardingPrevBtn" onclick="prevOnboardingSlide()" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:white;color:var(--text);font-weight:600;cursor:pointer;">Back</button>
-            <button type="button" id="onboardingNextBtn" onclick="nextOnboardingSlide()" style="flex:1;padding:10px 16px;border-radius:12px;border:none;background:var(--primary);color:white;font-weight:600;cursor:pointer;">Next →</button>
+            <button type="button" id="onboardingPrevBtn" onclick="prevOnboardingSlide()" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:white;color:var(--text);font-weight:600;cursor:pointer;">← Back</button>
+            <button type="button" id="onboardingNextBtn" onclick="nextOnboardingSlide()" style="flex:1;padding:11px 16px;border-radius:12px;border:none;background:var(--primary);color:white;font-weight:700;cursor:pointer;">Next →</button>
         </div>
     </div>
 </div>
+
+<div id="lc2Toast" class="lc2-toast" role="status" aria-live="polite"></div>
+
+<script src="/script.js"></script>
 </body>
 </html>

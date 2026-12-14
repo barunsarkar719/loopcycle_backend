@@ -280,3 +280,106 @@ class EcoLensHistoryView(generics.ListAPIView):
         if user_id:
             queryset = queryset.filter(user_id=user_id)
         return queryset[:20]
+
+
+def _build_live_impact_payload():
+    from listings.models import Listing, BarterOffer
+
+    scans = list(EcoScan.objects.all().order_by('-created_at')[:50])
+    total_scans = EcoScan.objects.count()
+    diy_completed = sum(
+        1 for s in EcoScan.objects.only('before_after_concept')
+        if isinstance(s.before_after_concept, dict) and s.before_after_concept.get('completed')
+    )
+    items_exchanged = Listing.objects.filter(status='exchanged').count()
+    active_listings = Listing.objects.filter(status='available').count()
+    active_members = User.objects.count()
+    waste_diverted_kg = round(total_scans * 0.8 + diy_completed * 1.5 + items_exchanged * 2.4, 1)
+    co2_saved_kg = round(waste_diverted_kg * 2.5, 1)
+
+    events = []
+    for s in scans[:6]:
+        is_diy = isinstance(s.before_after_concept, dict) and s.before_after_concept.get('completed')
+        label = (
+            f"DIY Completed: {s.before_after_concept.get('after_label', s.object_name)} (+1.5 kg)"
+            if is_diy
+            else f"EcoLens Scan: {s.object_name} ({s.recycling_potential}% recyclable)"
+        )
+        events.append({
+            "type": "diy" if is_diy else "scan",
+            "text": label,
+            "timestamp": s.created_at.isoformat(),
+        })
+
+    for l in Listing.objects.all().order_by('-created_at')[:5]:
+        action = "Exchanged" if l.status == 'exchanged' else "Listed for ₹0 Barter"
+        events.append({
+            "type": "exchange" if l.status == 'exchanged' else "listing",
+            "text": f"{action}: {l.title}",
+            "timestamp": l.created_at.isoformat(),
+        })
+
+    for o in BarterOffer.objects.select_related('listing').order_by('-created_at')[:4]:
+        events.append({
+            "type": "offer",
+            "text": f"Barter Offer ({o.status}): {o.listing.title}",
+            "timestamp": o.created_at.isoformat(),
+        })
+
+    events.sort(key=lambda x: x["timestamp"], reverse=True)
+
+    return {
+        "objects_scanned": total_scans,
+        "diy_projects_completed": diy_completed,
+        "items_exchanged": items_exchanged,
+        "active_listings": active_listings,
+        "active_members": active_members,
+        "waste_diverted_kg": waste_diverted_kg,
+        "co2_saved_kg": co2_saved_kg,
+        "recent_activity": events[:8],
+    }
+
+
+class EcoLensCompleteDiyView(APIView):
+    """
+    POST /api/ecolens/complete-diy/
+    Marks an EcoScan's DIY project as completed in the DB and awards +5 trust_score.
+    """
+    def post(self, request):
+        scan_id = request.data.get('scan_id')
+        user_id = request.data.get('user_id')
+
+        scan = EcoScan.objects.filter(id=scan_id).first() if scan_id else EcoScan.objects.order_by('-created_at').first()
+        already_done = False
+        if scan:
+            ba = dict(scan.before_after_concept or {})
+            already_done = bool(ba.get('completed'))
+            ba['completed'] = True
+            scan.before_after_concept = ba
+            scan.save(update_fields=['before_after_concept'])
+
+        user = None
+        if getattr(request, 'user', None) and request.user.is_authenticated:
+            user = request.user
+        elif user_id:
+            user = User.objects.filter(id=user_id).first()
+
+        if user and not already_done:
+            user.trust_score += 5
+            user.save(update_fields=['trust_score'])
+
+        return Response({
+            "status": "completed",
+            "already_completed": already_done,
+            "user_trust_score": user.trust_score if user else None,
+            "impact": _build_live_impact_payload(),
+        }, status=status.HTTP_200_OK)
+
+
+class LiveImpactStatsView(APIView):
+    """
+    GET /api/impact/stats/
+    Returns real-time aggregated sustainability impact metrics and recent activity from the database.
+    """
+    def get(self, request):
+        return Response(_build_live_impact_payload(), status=status.HTTP_200_OK)
