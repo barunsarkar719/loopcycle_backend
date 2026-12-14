@@ -1,4 +1,4 @@
-const CACHE_NAME = "loopcycle-v2-shell";
+const CACHE_NAME = "loopcycle-v3-live";
 const SHELL_ASSETS = ["/", "/script.js", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -17,11 +17,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first so normal reloads & mobile link opens always get the latest live site,
+// falling back to cache only when offline.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.url.includes("/api/")) {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkRes;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
