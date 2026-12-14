@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import User
 from .serializers import UserSerializer
+from .auth import sign_user_id
 
 def verify_recaptcha(token):
     secret = getattr(settings, 'RECAPTCHA_SECRET_KEY', None)
@@ -79,5 +80,6 @@ class VerifyAuthView(APIView):
         serializer = UserSerializer(user)
         return Response({
             "message": "User registered successfully" if created else "Login successful",
+            "token": sign_user_id(user.id),
             "user": serializer.data
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

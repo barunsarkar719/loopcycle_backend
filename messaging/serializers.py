@@ -18,4 +18,4 @@ class MessageSerializer(serializers.ModelSerializer):
             'content',
             'timestamp'
         ]
-        read_only_fields = ['id', 'timestamp']
+        read_only_fields = ['id', 'sender', 'timestamp']

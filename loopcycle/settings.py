@@ -118,3 +118,9 @@ CORS_ALLOW_CREDENTIALS = True
 # Development fallback secrets & AI keys
 RECAPTCHA_SECRET_KEY = os.environ.get('RECAPTCHA_SECRET_KEY', 'dummy_recaptcha_key')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'users.auth.SignedUserAuthentication',
+    ],
+}

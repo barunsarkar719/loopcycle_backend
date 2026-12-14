@@ -22,7 +22,7 @@ class ListingSerializer(serializers.ModelSerializer):
             'status',
             'created_at',
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ['id', 'seller', 'created_at']
 
     def validate_condition(self, value):
         """Clean and normalize condition values to LoopCycle 2.0 choices."""
@@ -50,7 +50,7 @@ class BarterOfferSerializer(serializers.ModelSerializer):
             'status',
             'created_at',
         ]
-        read_only_fields = ['id', 'status', 'created_at']
+        read_only_fields = ['id', 'offering_user', 'status', 'created_at']
 
 
 class DisposalCenterSerializer(serializers.ModelSerializer):
@@ -66,4 +66,4 @@ class DisposalCenterSerializer(serializers.ModelSerializer):
             'center_type',
             'created_at',
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ['id', 'seller', 'created_at']

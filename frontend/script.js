@@ -89,6 +89,7 @@ async function handleGoogleCredentialResponse(response) {
         const data = await res.json();
         if (res.ok) {
             localStorage.setItem("loopcycleUser", JSON.stringify(data.user));
+            if (data.token) localStorage.setItem("loopcycleToken", data.token);
             localStorage.setItem("loopcycleLoggedIn", "true");
             updateNav();
             closeAuth();
@@ -812,7 +813,258 @@ function renderEcoLensResult(scan) {
                 <button type="button" onclick="openListing()" style="padding: 10px 16px; border-radius: 12px; border: none; background: var(--accent); color: white; font-weight: 600; font-size: 13.5px; cursor: pointer;">
                     List on Circular Exchange
                 </button>
+                <button type="button" onclick="goToDisposalCenters('${escapeHtml(scan.material_type || "")}')" style="padding: 10px 16px; border-radius: 12px; border: 1px solid var(--primary); background: white; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer;">
+                    Find Drop-Off Center
+                </button>
             </div>
         </div>
     `;
 }
+
+
+// =========================================================================
+// PHASE 3: AUTH HEADERS, BARTER OFFERS, 1-TO-1 CHAT & DISPOSAL CENTERS
+// =========================================================================
+
+function getAuthToken() {
+    return localStorage.getItem("loopcycleToken") || "";
+}
+
+function getAuthHeaders(includeJson = true) {
+    const headers = {};
+    if (includeJson) headers["Content-Type"] = "application/json";
+    const token = getAuthToken();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+}
+
+function openBarterModal(listingId) {
+    const user = getUser();
+    if (!user || !getAuthToken()) {
+        alert("Please log in first to propose a barter.");
+        openAuth("login");
+        return;
+    }
+    const item = getListingById(listingId);
+    if (!item) return;
+
+    const myListings = (cachedListings || []).filter(
+        l => l.seller && String(l.seller) === String(user.id) && String(l.id) !== String(listingId)
+    );
+    const myOptions = myListings.length
+        ? `<label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Or pick one of your listed items:</label>
+           <select id="barterMyItemSelect" onchange="if(this.value){document.getElementById('barterOfferDesc').value=this.value;}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;">
+               <option value="">-- Select your item (optional) --</option>
+               ${myListings.map(l => `<option value="My listed item: ${escapeHtml(l.title)}">${escapeHtml(l.title)}</option>`).join("")}
+           </select>`
+        : "";
+
+    document.getElementById("actionModalBody").innerHTML = `
+        <h3 style="margin-bottom:8px;color:var(--primary);">Propose Barter for "${escapeHtml(item.title)}"</h3>
+        ${item.looking_for ? `<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Looking for: <strong>${escapeHtml(item.looking_for)}</strong></p>` : ""}
+        <form onsubmit="submitBarterOffer(event, '${item.id}')">
+            ${myOptions}
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Describe what you're offering to trade:</label>
+            <textarea id="barterOfferDesc" required rows="3" placeholder="e.g. Scientific calculator (like new) + notebook" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;"></textarea>
+            <button type="submit" class="primary-btn" style="width:100%;">Send Barter Offer →</button>
+        </form>
+    `;
+    openActionModal();
+}
+
+async function submitBarterOffer(event, listingId) {
+    event.preventDefault();
+    const desc = document.getElementById("barterOfferDesc").value.trim();
+    if (!desc) return;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/barter-offers/`, {
+            method: "POST",
+            headers: getAuthHeaders(true),
+            body: JSON.stringify({
+                listing: listingId,
+                offered_item_description: desc
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || data.error || "Could not send barter offer.");
+        document.getElementById("actionModalBody").innerHTML = `
+            <div class="success-box">
+                <div class="success-icon">🤝</div>
+                <h3>Barter Offer Sent!</h3>
+                <p>You can track and manage this offer in your Profile.</p>
+                <button class="primary-btn" type="button" onclick="closeActionModal()">Done</button>
+            </div>
+        `;
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function loadProfileOffers() {
+    const container = document.getElementById("profileOffersContainer");
+    if (!container || !getAuthToken()) return;
+    container.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">Loading barter offers...</p>`;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/barter-offers/`, {
+            headers: getAuthHeaders(false)
+        });
+        const offers = await res.json();
+        if (!res.ok) throw new Error("Failed to load offers");
+
+        const user = getUser();
+        if (!Array.isArray(offers) || offers.length === 0) {
+            container.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">No barter offers yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = offers.map(o => {
+            const isIncoming = o.offering_user && user && String(o.offering_user) !== String(user.id);
+            const roleLabel = isIncoming ? "Incoming Offer" : "Outgoing Offer";
+            let actions = "";
+            if (o.status === "pending" && isIncoming) {
+                actions = `
+                    <button type="button" onclick="updateBarterOfferStatus('${o.id}','accepted')" style="padding:6px 10px;border-radius:8px;border:none;background:var(--accent);color:white;font-size:12px;cursor:pointer;">Accept</button>
+                    <button type="button" onclick="updateBarterOfferStatus('${o.id}','rejected')" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:white;color:var(--text);font-size:12px;cursor:pointer;">Reject</button>
+                `;
+            } else if (o.status === "accepted") {
+                actions = `
+                    <button type="button" onclick="updateBarterOfferStatus('${o.id}','completed')" style="padding:6px 10px;border-radius:8px;border:none;background:var(--primary);color:white;font-size:12px;cursor:pointer;">Mark Exchange Completed (+10 Trust)</button>
+                `;
+            }
+            return `
+                <div style="border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--bg);">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+                        <span>${roleLabel}</span>
+                        <strong style="text-transform:uppercase;color:var(--primary);">${escapeHtml(o.status)}</strong>
+                    </div>
+                    <div style="font-size:13.5px;margin-bottom:6px;">${escapeHtml(o.offered_item_description)}</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}</div>
+                </div>
+            `;
+        }).join("");
+    } catch (err) {
+        container.innerHTML = `<p style="font-size:13px;color:#b91c1c;">Could not load offers.</p>`;
+    }
+}
+
+async function updateBarterOfferStatus(offerId, newStatus) {
+    try {
+        const res = await fetch(`${API_BASE_URL}/barter-offers/${offerId}/`, {
+            method: "PATCH",
+            headers: getAuthHeaders(true),
+            body: JSON.stringify({ status: newStatus })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Update failed");
+        if (newStatus === "completed") {
+            const user = getUser();
+            if (user) {
+                user.trust_score = (user.trust_score || 0) + 10;
+                user.items_exchanged = (user.items_exchanged || 0) + 1;
+                localStorage.setItem("loopcycleUser", JSON.stringify(user));
+            }
+            fetchListingsFromBackend();
+        }
+        loadProfileOffers();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function loadListingChat(listingId) {
+    const box = document.getElementById("listingChatMessages");
+    if (!box) return;
+    try {
+        const res = await fetch(`${API_BASE_URL}/messages/${listingId}/`);
+        const messages = await res.json();
+        if (!Array.isArray(messages) || messages.length === 0) {
+            box.innerHTML = `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">No messages yet. Say hi to coordinate a meetup!</p>`;
+            return;
+        }
+        box.innerHTML = messages.map(m => `
+            <div style="margin-bottom:6px;font-size:13px;">
+                <strong>${escapeHtml(m.sender_details ? m.sender_details.name : "Member")}:</strong>
+                <span>${escapeHtml(m.content)}</span>
+            </div>
+        `).join("");
+        box.scrollTop = box.scrollHeight;
+    } catch (err) {
+        box.innerHTML = `<p style="font-size:12.5px;color:#b91c1c;">Could not load chat.</p>`;
+    }
+}
+
+async function sendListingMessage(event, listingId, receiverId) {
+    event.preventDefault();
+    if (!getAuthToken()) {
+        alert("Please log in to send a message.");
+        openAuth("login");
+        return;
+    }
+    const input = document.getElementById("listingChatInput");
+    const content = input ? input.value.trim() : "";
+    if (!content) return;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/messages/`, {
+            method: "POST",
+            headers: getAuthHeaders(true),
+            body: JSON.stringify({
+                listing: listingId,
+                receiver: receiverId,
+                content: content
+            })
+        });
+        if (!res.ok) throw new Error("Failed to send message");
+        input.value = "";
+        loadListingChat(listingId);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function loadDisposalCenters(materialHint = "") {
+    const listEl = document.getElementById("disposalCentersList");
+    if (!listEl) return;
+    const cityInput = document.getElementById("disposalCityFilter");
+    const matInput = document.getElementById("disposalMaterialFilter");
+    if (materialHint && matInput) matInput.value = materialHint;
+
+    const city = cityInput ? cityInput.value.trim() : "";
+    const material = matInput ? matInput.value.trim() : "";
+    const params = new URLSearchParams();
+    if (city) params.append("city", city);
+    if (material) params.append("material", material);
+
+    listEl.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">Loading disposal centers...</p>`;
+    try {
+        const res = await fetch(`${API_BASE_URL}/disposal-centers/?${params.toString()}`);
+        const data = await res.json();
+        const centers = data.centers || [];
+        if (centers.length === 0) {
+            listEl.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">No matching centers found. Try clearing filters.</p>`;
+            return;
+        }
+        listEl.innerHTML = centers.map(c => `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg);">
+                <div style="font-weight:700;color:var(--primary);font-size:14.5px;">${escapeHtml(c.name)} · ${escapeHtml(c.city)}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin:2px 0 6px;">${escapeHtml(c.center_type)}</div>
+                <div style="font-size:13px;">📍 ${escapeHtml(c.address)} ${c.contact ? `· 📞 ${escapeHtml(c.contact)}` : ""}</div>
+                <div style="font-size:12px;color:var(--accent);margin-top:4px;">Accepts: ${(c.accepted_items || []).map(escapeHtml).join(", ")}</div>
+            </div>
+        `).join("");
+    } catch (err) {
+        listEl.innerHTML = `<p style="font-size:13px;color:#b91c1c;">Could not load disposal centers.</p>`;
+    }
+}
+
+function goToDisposalCenters(materialHint = "") {
+    const sec = document.getElementById("disposalCenters");
+    if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    loadDisposalCenters(materialHint);
+}
+
+window.addEventListener("load", () => {
+    loadDisposalCenters();
+});
