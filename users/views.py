@@ -1,3 +1,4 @@
+import uuid
 import requests
 from django.conf import settings
 from rest_framework.views import APIView
@@ -67,7 +68,7 @@ class VerifyAuthView(APIView):
             user.save()
         else:
             # Create fresh user
-            final_uid = firebase_uid or f"usr_{email[:8]}_{timezone_stub := 1}"
+            final_uid = firebase_uid or f"usr_{uuid.uuid4().hex[:12]}"
             user = User.objects.create(
                 email=email,
                 firebase_uid=final_uid,
