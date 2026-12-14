@@ -20,6 +20,7 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 # Allow all hosts so Render can access your app
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
 
 
 # Application definition
