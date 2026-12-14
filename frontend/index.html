@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1b4332">
+    <link rel="manifest" href="/manifest.json">
     <title>LoopCycle — Give Things a Second Loop</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2248,5 +2250,63 @@
   fetchListingsFromBackend("All");
 </script>
 
+<!-- MOBILE-FIRST BOTTOM NAVIGATION -->
+<style>
+    .mobile-bottom-nav {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        z-index: 950;
+        padding: 6px 4px;
+        justify-content: space-around;
+        align-items: center;
+    }
+    .mobile-bottom-nav button {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        padding: 4px 8px;
+    }
+    .mobile-bottom-nav button:hover {
+        color: var(--primary);
+    }
+    @media (max-width: 768px) {
+        .mobile-bottom-nav { display: flex; }
+        body { padding-bottom: 64px; }
+    }
+</style>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+    <button type="button" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})"><span>🔍</span>Explore</button>
+    <button type="button" onclick="document.getElementById('ecolens').scrollIntoView({behavior:'smooth'})"><span>📷</span>EcoLens</button>
+    <button type="button" onclick="openListing()"><span>➕</span>Post</button>
+    <button type="button" onclick="openProfile()"><span>💬</span>Messages</button>
+    <button type="button" onclick="openProfile()"><span>👤</span>Profile</button>
+</nav>
+
+<!-- 3-STEP ONBOARDING MODAL -->
+<div id="onboardingModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1200;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--surface);max-width:420px;width:100%;border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span id="onboardingStepBadge" style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:4px 10px;border-radius:999px;">Step 1 of 3</span>
+            <button type="button" onclick="completeOnboarding()" style="background:none;border:none;font-size:13px;color:var(--text-muted);cursor:pointer;">Skip</button>
+        </div>
+        <div id="onboardingSlideBody"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;">
+            <button type="button" id="onboardingPrevBtn" onclick="prevOnboardingSlide()" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:white;color:var(--text);font-weight:600;cursor:pointer;">Back</button>
+            <button type="button" id="onboardingNextBtn" onclick="nextOnboardingSlide()" style="flex:1;padding:10px 16px;border-radius:12px;border:none;background:var(--primary);color:white;font-weight:600;cursor:pointer;">Next →</button>
+        </div>
+    </div>
+</div>
 </body>
 </html>

@@ -2,7 +2,7 @@ import requests
 from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, permissions
 from .models import User
 from .serializers import UserSerializer
 from .auth import sign_user_id
@@ -83,3 +83,23 @@ class VerifyAuthView(APIView):
             "token": sign_user_id(user.id),
             "user": serializer.data
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class UserMeView(APIView):
+    """
+    GET /api/users/me/ -> Return authenticated user's profile
+    PATCH /api/users/me/ -> Update onboarding status or profile fields
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        return Response(UserSerializer(request.user).data)
+
+    def patch(self, request):
+        user = request.user
+        if 'has_completed_onboarding' in request.data:
+            user.has_completed_onboarding = bool(request.data.get('has_completed_onboarding'))
+        if 'name' in request.data and str(request.data.get('name')).strip():
+            user.name = str(request.data.get('name')).strip()
+        user.save()
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)

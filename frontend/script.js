@@ -1068,3 +1068,116 @@ function goToDisposalCenters(materialHint = "") {
 window.addEventListener("load", () => {
     loadDisposalCenters();
 });
+
+
+// =========================================================================
+// PHASE 4: PWA SERVICE WORKER, SDG 12 MICRO-TIPS & 3-STEP ONBOARDING
+// =========================================================================
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}
+
+const SDG12_MICRO_TIPS = [
+    "SDG 12 Tip: Extending a laptop's life by just 1 year cuts its carbon footprint by ~25%.",
+    "SDG 12 Tip: Sharing or bartering 1 textbook saves ~1.2 kg of paper & printing emissions.",
+    "SDG 12 Tip: Clean, dry plastics and e-waste are 3x more likely to be recycled properly."
+];
+
+function getRandomSDG12Tip() {
+    return SDG12_MICRO_TIPS[Math.floor(Math.random() * SDG12_MICRO_TIPS.length)];
+}
+
+const ONBOARDING_SLIDES = [
+    {
+        icon: "🌍",
+        title: "Welcome to LoopCycle 2.0",
+        body: "A zero-money Circular Economy platform for students. Trade items peer-to-peer, reduce campus waste, and support UN SDG 12."
+    },
+    {
+        icon: "📷",
+        title: "EcoLens AI Scanner",
+        body: "Snap or upload any item to see its material, Recycling & DIY Potential (%), disposal steps, and a Before/After reuse concept."
+    },
+    {
+        icon: "🤝",
+        title: "Zero-Money Circular Exchange",
+        body: "Propose barters, chat 1-to-1 to pick a meetup spot, and complete exchanges to earn +10 Trust Score."
+    }
+];
+
+let currentOnboardingStep = 0;
+
+function openOnboarding(step = 0) {
+    currentOnboardingStep = step;
+    const modal = document.getElementById("onboardingModal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    renderOnboardingSlide();
+}
+
+function renderOnboardingSlide() {
+    const slide = ONBOARDING_SLIDES[currentOnboardingStep];
+    const badge = document.getElementById("onboardingStepBadge");
+    const body = document.getElementById("onboardingSlideBody");
+    const prevBtn = document.getElementById("onboardingPrevBtn");
+    const nextBtn = document.getElementById("onboardingNextBtn");
+
+    if (badge) badge.textContent = `Step ${currentOnboardingStep + 1} of ${ONBOARDING_SLIDES.length}`;
+    if (body) {
+        body.innerHTML = `
+            <div style="text-align:center;padding:8px 0;">
+                <div style="font-size:42px;margin-bottom:10px;">${slide.icon}</div>
+                <h3 style="color:var(--primary);margin-bottom:8px;">${slide.title}</h3>
+                <p style="color:var(--text-muted);font-size:14px;line-height:1.5;">${slide.body}</p>
+            </div>
+        `;
+    }
+    if (prevBtn) prevBtn.style.visibility = currentOnboardingStep === 0 ? "hidden" : "visible";
+    if (nextBtn) nextBtn.textContent = currentOnboardingStep === ONBOARDING_SLIDES.length - 1 ? "Get Started ✓" : "Next →";
+}
+
+function prevOnboardingSlide() {
+    if (currentOnboardingStep > 0) {
+        currentOnboardingStep--;
+        renderOnboardingSlide();
+    }
+}
+
+function nextOnboardingSlide() {
+    if (currentOnboardingStep < ONBOARDING_SLIDES.length - 1) {
+        currentOnboardingStep++;
+        renderOnboardingSlide();
+    } else {
+        completeOnboarding();
+    }
+}
+
+async function completeOnboarding() {
+    const modal = document.getElementById("onboardingModal");
+    if (modal) modal.style.display = "none";
+
+    const user = getUser();
+    if (user) {
+        user.has_completed_onboarding = true;
+        localStorage.setItem("loopcycleUser", JSON.stringify(user));
+    }
+    if (getAuthToken()) {
+        try {
+            await fetch(`${API_BASE_URL}/users/me/`, {
+                method: "PATCH",
+                headers: getAuthHeaders(true),
+                body: JSON.stringify({ has_completed_onboarding: true })
+            });
+        } catch (e) {}
+    }
+}
+
+window.addEventListener("load", () => {
+    const user = getUser();
+    if (user && user.has_completed_onboarding === false) {
+        openOnboarding(0);
+    }
+});
